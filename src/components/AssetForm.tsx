@@ -1,6 +1,7 @@
 import { useMemo, useRef, useState } from 'react'
 import { Camera, ImagePlus, LoaderCircle, Trash, X } from 'lucide-react'
 import { useData } from '../store/data'
+import { useTheme } from '../store/theme'
 import { useUi } from '../store/ui'
 import { toast } from '../store/toast'
 import { todayStr } from '../lib/cost'
@@ -8,6 +9,8 @@ import { iconComp } from '../lib/icons'
 import type { Asset } from '../types'
 import IconPicker from './IconPicker'
 import CategoryEditor from './CategoryEditor'
+import { triggerBurst } from './ParticleBurst'
+import { PuppyButtonPeek, PuppyPawIcon } from './PuppyMascot'
 import { categoryColor } from '../lib/icons'
 
 export default function AssetForm() {
@@ -17,6 +20,7 @@ export default function AssetForm() {
   const db = useData((s) => s.db)
   const saveAsset = useData((s) => s.saveAsset)
   const removeAsset = useData((s) => s.removeAsset)
+  const isPuppy = useTheme((s) => s.theme) === 'puppy'
 
   const editing = useMemo<Asset | undefined>(
     () => (editingId ? db.assets.find((a) => a.id === editingId) : undefined),
@@ -88,6 +92,7 @@ export default function AssetForm() {
         note: note.trim(),
       })
       toast(editing ? '已保存' : '已添加')
+      if (!editing) triggerBurst()
       closeForm()
     } catch (e) {
       toast(e instanceof Error ? e.message : '保存失败', 'error')
@@ -262,13 +267,18 @@ export default function AssetForm() {
           )}
         </div>
 
-        <div className="pb-safe px-5 pb-4 pt-1">
+        <div className="pb-safe relative px-5 pb-4 pt-2">
+          {isPuppy && <PuppyButtonPeek className="mx-auto -mb-2" />}
           <button
             onClick={submit}
             disabled={saving}
-            className="flex w-full items-center justify-center gap-2 rounded-xl bg-accent py-3 text-sm font-medium text-white disabled:opacity-50"
+            className="puppy-btn-shadow flex w-full items-center justify-center gap-2 rounded-xl bg-accent py-3 text-sm font-medium text-white disabled:opacity-50"
           >
-            {saving && <LoaderCircle size={16} className="animate-spin" />}
+            {saving ? (
+              <LoaderCircle size={16} className="animate-spin" />
+            ) : (
+              isPuppy && <PuppyPawIcon className="size-4" />
+            )}
             {saving ? '保存中…' : editing ? '保存修改' : '添加'}
           </button>
         </div>

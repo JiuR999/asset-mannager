@@ -9,6 +9,7 @@ import { categoryColor, iconComp } from '../lib/icons'
 import { todayStr } from '../lib/cost'
 import FloatingBack from '../components/FloatingBack'
 import CategoryEditor from '../components/CategoryEditor'
+import { PuppyMiniAvatar } from '../components/PuppyMascot'
 import type { Category, GuestUser } from '../types'
 
 const THEMES: { id: ThemeId; label: string; desc: string; swatch: string }[] = [
@@ -20,9 +21,11 @@ const THEMES: { id: ThemeId; label: string; desc: string; swatch: string }[] = [
   { id: 'softmed', label: '舒缓青碧', desc: '柔和医健', swatch: '#0891b2' },
   { id: 'epaper', label: '电子纸', desc: '纸感护眼', swatch: '#b08b2e' },
   { id: 'epaper-pro', label: '电子纸 Pro', desc: '纸间手账 · 可换纸', swatch: '#a8801f' },
+  { id: 'puppy', label: '线条小狗', desc: '软萌治愈 · 互动彩蛋', swatch: '#ff8fab' },
 ]
 
 const PRESETS = ['#0ea5e9', '#06b6d4', '#2563eb', '#6366f1', '#8b5cf6', '#0d9488', '#059669', '#334155']
+const PUPPY_PRESETS = ['#ff7aa2', '#fbbf24', '#fb923c', '#34d399', '#a78bfa', '#f472b6', '#60a5fa']
 
 function genCode(len = 6): string {
   const chars = 'abcdefghjkmnpqrstuvwxyz23456789'
@@ -54,6 +57,8 @@ export default function Settings() {
   const setNavStyle = useTheme((s) => s.setNavStyle)
   const radiusScale = useTheme((s) => s.radiusScale)
   const setRadiusScale = useTheme((s) => s.setRadiusScale)
+  const motionEnhanced = useTheme((s) => s.motionEnhanced)
+  const setMotionEnhanced = useTheme((s) => s.setMotionEnhanced)
 
   const [spaces, setSpaces] = useState<string[]>([])
   const [editing, setEditing] = useState<Category | null>(null)
@@ -66,7 +71,8 @@ export default function Settings() {
   const [savingUser, setSavingUser] = useState(false)
 
   const isOwner = identity.mode === 'owner'
-  const defaultAccent = theme === 'normal' ? '#0ea5e9' : '#6366f1'
+  const defaultAccent = theme === 'normal' ? '#0ea5e9' : theme === 'puppy' ? '#ff7aa2' : '#6366f1'
+  const activePresets = theme === 'puppy' ? PUPPY_PRESETS : PRESETS
 
   useEffect(() => {
     if (isOwner) {
@@ -183,6 +189,28 @@ export default function Settings() {
             </div>
           </div>
         )}
+
+        <div className="mt-3 flex items-center justify-between border-t border-line pt-3">
+          <div>
+            <p className="text-xs font-medium text-ink-soft">高级交互动效</p>
+            <p className="text-[11px] text-ink-faint">数字滚动、聚光灯悬停、弹簧滑块与粒子反馈</p>
+          </div>
+          <button
+            type="button"
+            role="switch"
+            aria-checked={motionEnhanced}
+            onClick={() => setMotionEnhanced(!motionEnhanced)}
+            className={`relative h-6 w-11 shrink-0 rounded-full transition-colors ${
+              motionEnhanced ? 'bg-accent' : 'bg-surface-2'
+            }`}
+          >
+            <span
+              className={`block size-5 rounded-full bg-white shadow-xs transition-transform ${
+                motionEnhanced ? 'translate-x-5.5' : 'translate-x-0.5'
+              }`}
+            />
+          </button>
+        </div>
       </div>
 
       {/* 外观主题 */}
@@ -191,7 +219,7 @@ export default function Settings() {
         <div className="grid grid-cols-2 gap-2.5">
           {THEMES.map((t) => {
             const active = theme === t.id
-            const swatch = (t.id === 'normal' || t.id === 'glass' || t.id === 'liquid') && customAccent ? customAccent : t.swatch
+            const swatch = (t.id === 'normal' || t.id === 'glass' || t.id === 'liquid' || t.id === 'puppy') && customAccent ? customAccent : t.swatch
             return (
               <button
                 key={t.id}
@@ -201,7 +229,11 @@ export default function Settings() {
                 }`}
               >
                 <div className="flex items-center gap-2">
-                  <span className="size-7 shrink-0 rounded-full border border-black/10" style={{ background: swatch }} />
+                  {t.id === 'puppy' ? (
+                    <PuppyMiniAvatar bg={customAccent ?? '#ffe5ec'} />
+                  ) : (
+                    <span className="size-7 shrink-0 rounded-full border border-black/10" style={{ background: swatch }} />
+                  )}
                   <div className="min-w-0">
                     <p className="text-sm font-medium">{t.label}</p>
                     <p className="text-[11px] text-ink-faint">{t.desc}</p>
@@ -260,18 +292,20 @@ export default function Settings() {
           </div>
         </div>
 
-        {(theme === 'normal' || theme === 'glass' || theme === 'liquid') && (
+        {(theme === 'normal' || theme === 'glass' || theme === 'liquid' || theme === 'puppy') && (
           <div className="mt-3 border-t border-line pt-3">
             <div className="flex items-center justify-between">
-              <p className="text-xs font-medium text-ink-soft">自定义配色</p>
+              <p className="text-xs font-medium text-ink-soft">
+                {theme === 'puppy' ? '小狗马卡龙配色' : '自定义配色'}
+              </p>
               {customAccent && (
                 <button onClick={() => setCustomAccent(null)} className="text-xs text-accent-ink">
-                  {theme === 'normal' ? '重置为清透冰蓝' : '重置为静谧靛蓝'}
+                  {theme === 'normal' ? '重置为清透冰蓝' : theme === 'puppy' ? '重置为蜜桃粉' : '重置为静谧靛蓝'}
                 </button>
               )}
             </div>
             <div className="mt-2.5 flex flex-wrap items-center gap-2.5">
-              {PRESETS.map((c) => (
+              {activePresets.map((c) => (
                 <button
                   key={c}
                   onClick={() => setCustomAccent(c)}
@@ -297,6 +331,28 @@ export default function Settings() {
             </div>
           </div>
         )}
+
+        <div className="mt-3 flex items-center justify-between border-t border-line pt-3">
+          <div>
+            <p className="text-xs font-medium text-ink-soft">高级交互动效</p>
+            <p className="text-[11px] text-ink-faint">数字滚动、聚光灯悬停、弹簧滑块与粒子反馈</p>
+          </div>
+          <button
+            type="button"
+            role="switch"
+            aria-checked={motionEnhanced}
+            onClick={() => setMotionEnhanced(!motionEnhanced)}
+            className={`relative h-6 w-11 shrink-0 rounded-full transition-colors ${
+              motionEnhanced ? 'bg-accent' : 'bg-surface-2'
+            }`}
+          >
+            <span
+              className={`block size-5 rounded-full bg-white shadow-xs transition-transform ${
+                motionEnhanced ? 'translate-x-5.5' : 'translate-x-0.5'
+              }`}
+            />
+          </button>
+        </div>
 
         {theme === 'epaper-pro' && (
           <div className="mt-3 border-t border-line pt-3">

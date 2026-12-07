@@ -1,9 +1,16 @@
-import { useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { Component, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { useLocation, useNavigate } from 'react-router'
 import { ChartPie, House, Plus, Settings, type LucideIcon } from 'lucide-react'
 import { LiquidGlassNav } from 'webgl-liquid-glass'
 import { useUi } from '../store/ui'
 import { useTheme } from '../store/theme'
+import {
+  PuppyFabEars,
+  PuppyNavHome,
+  PuppyNavSettings,
+  PuppyNavStats,
+  PuppyPawIcon,
+} from './PuppyMascot'
 
 const tabs = [
   { to: '/', label: '首页', icon: House },
@@ -16,6 +23,8 @@ export default function BottomNav() {
   const navigate = useNavigate()
   const { pathname } = useLocation()
   const navStyle = useTheme((s) => s.navStyle)
+  const theme = useTheme((s) => s.theme)
+  const isPuppy = theme === 'puppy'
 
   const activeIndex = tabs.findIndex((t) =>
     t.to === '/' ? pathname === '/' : pathname.startsWith(t.to),
@@ -28,9 +37,11 @@ export default function BottomNav() {
   return (
     <div style={{ display: hidden ? 'none' : 'contents' }}>
       {navStyle === 'webgl' ? (
-        <WebGLNav navigate={navigate} activeTo={activeTo} />
+        <WebGLErrorBoundary fallback={<CssNav navigate={navigate} activeIndex={activeIndex} isPuppy={isPuppy} />}>
+          <WebGLNav navigate={navigate} activeTo={activeTo} isPuppy={isPuppy} />
+        </WebGLErrorBoundary>
       ) : (
-        <CssNav navigate={navigate} activeIndex={activeIndex} />
+        <CssNav navigate={navigate} activeIndex={activeIndex} isPuppy={isPuppy} />
       )}
 
       <button
@@ -39,22 +50,58 @@ export default function BottomNav() {
           navigate('/')
         }}
         aria-label="添加资产"
-        className="fixed bottom-[calc(env(safe-area-inset-bottom)+1.25rem)] right-4 z-40 flex size-14 items-center justify-center rounded-full bg-gradient-to-br from-hero-from to-hero-to text-white shadow-lg shadow-black/20 transition active:scale-95"
+        className={`group puppy-btn-shadow fixed bottom-[calc(env(safe-area-inset-bottom)+1.25rem)] right-4 z-40 flex size-14 items-center justify-center rounded-full bg-gradient-to-br from-hero-from to-hero-to text-white shadow-lg shadow-black/20 transition hover:scale-105 active:scale-95 ${
+          isPuppy ? 'overflow-visible' : ''
+        }`}
       >
-        <Plus size={26} strokeWidth={2.5} />
+        {isPuppy && <PuppyFabEars />}
+        <Plus size={26} strokeWidth={2.5} className="transition-transform group-hover:rotate-90" />
+        {isPuppy && (
+          <span className="absolute -bottom-0.5 -right-0.5 flex size-5 items-center justify-center rounded-full border border-[#3b2d26]/30 bg-white text-accent shadow-xs">
+            <PuppyPawIcon className="size-3" />
+          </span>
+        )}
       </button>
     </div>
   )
 }
 
-function WebGLNav({ navigate, activeTo }: { navigate: (to: string) => void; activeTo: string }) {
+class WebGLErrorBoundary extends Component<{ fallback: ReactNode; children: ReactNode }, { failed: boolean }> {
+  state = { failed: false }
+
+  static getDerivedStateFromError() {
+    return { failed: true }
+  }
+
+  render() {
+    return this.state.failed ? this.props.fallback : this.props.children
+  }
+}
+
+function renderTabIcon(to: string, Fallback: LucideIcon, active: boolean, isPuppy: boolean) {
+  if (!isPuppy) return <Fallback size={20} strokeWidth={active ? 2.4 : 2} />
+  if (to === '/') return <PuppyNavHome active={active} />
+  if (to === '/stats') return <PuppyNavStats active={active} />
+  return <PuppyNavSettings active={active} />
+}
+
+function WebGLNav({
+  navigate,
+  activeTo,
+  isPuppy,
+}: {
+  navigate: (to: string) => void
+  activeTo: string
+  isPuppy: boolean
+}) {
   const items = useMemo(
     () =>
-      tabs.map((t) => {
-        const Icon = t.icon
-        return { id: t.to, label: t.label, icon: <Icon size={22} strokeWidth={2} /> }
-      }),
-    [],
+      tabs.map((t) => ({
+        id: t.to,
+        label: t.label,
+        icon: renderTabIcon(t.to, t.icon, activeTo === t.to, isPuppy),
+      })),
+    [activeTo, isPuppy],
   )
 
   return (
@@ -79,7 +126,15 @@ function WebGLNav({ navigate, activeTo }: { navigate: (to: string) => void; acti
 const PILL =
   'relative pointer-events-auto touch-pan-y mb-4 flex items-center gap-1 rounded-full border border-line bg-surface/80 p-1.5 shadow-xl shadow-black/10 backdrop-blur-xl'
 
-function CssNav({ navigate, activeIndex }: { navigate: (to: string) => void; activeIndex: number }) {
+function CssNav({
+  navigate,
+  activeIndex,
+  isPuppy,
+}: {
+  navigate: (to: string) => void
+  activeIndex: number
+  isPuppy: boolean
+}) {
   const parentRef = useRef<HTMLDivElement>(null)
   const itemRefs = useRef<(HTMLButtonElement | null)[]>([])
   const [geom, setGeom] = useState<{ left: number; width: number; step: number } | null>(null)
@@ -191,7 +246,6 @@ function CssNav({ navigate, activeIndex }: { navigate: (to: string) => void; act
         />
       )}
       {tabs.map((t, i) => {
-        const Icon = t.icon
         const active = i === activeIndex
         return (
           <button
@@ -210,7 +264,9 @@ function CssNav({ navigate, activeIndex }: { navigate: (to: string) => void; act
               active ? 'text-accent-ink' : 'text-ink-faint'
             }`}
           >
-            <Icon size={20} strokeWidth={active ? 2.4 : 2} />
+            <span className={`transition-transform duration-200 ${active && isPuppy ? 'scale-110' : ''}`}>
+              {renderTabIcon(t.to, t.icon, active, isPuppy)}
+            </span>
             {t.label}
           </button>
         )

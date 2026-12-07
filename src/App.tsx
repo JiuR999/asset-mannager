@@ -10,6 +10,8 @@ import { PAPER_TEXTURES } from './lib/paperBg'
 import { toast } from './store/toast'
 import type { Identity } from './types'
 import Toasts from './components/Toasts'
+import ParticleBurst from './components/ParticleBurst'
+import { PuppyLoader } from './components/PuppyMascot'
 import BottomNav from './components/BottomNav'
 import AssetForm from './components/AssetForm'
 import Login from './pages/Login'
@@ -29,6 +31,7 @@ const THEME_META: Record<ThemeId, string> = {
   softmed: '#0891b2',
   epaper: '#fdfbf7',
   'epaper-pro': '#faf7ef',
+  puppy: '#ff8fab',
 }
 
 const ACCENT_VARS = ['--accent', '--accent-2', '--accent-soft', '--accent-ink', '--hero-from', '--hero-to']
@@ -41,14 +44,16 @@ export default function App() {
   const customAccent = useTheme((s) => s.customAccent)
   const paperBg = useTheme((s) => s.paperBg)
   const radiusScale = useTheme((s) => s.radiusScale)
+  const motionEnhanced = useTheme((s) => s.motionEnhanced)
 
   useEffect(() => {
     const root = document.documentElement
     root.dataset.theme = theme
+    root.dataset.motion = motionEnhanced ? 'on' : 'off'
     root.style.setProperty('--radius-scale', String(radiusScale))
     const meta = document.querySelector('meta[name="theme-color"]')
 
-    if ((theme === 'normal' || theme === 'glass' || theme === 'liquid') && customAccent) {
+    if ((theme === 'normal' || theme === 'glass' || theme === 'liquid' || theme === 'puppy') && customAccent) {
       const p = deriveAccent(customAccent)
       root.style.setProperty('--accent', p.accent)
       root.style.setProperty('--accent-2', p.accent2)
@@ -84,12 +89,13 @@ export default function App() {
         root.style.setProperty('--bg', paperBg.hex)
       }
     }
-  }, [theme, customAccent, radiusScale, paperBg])
+  }, [theme, customAccent, radiusScale, paperBg, motionEnhanced])
 
   return (
     <BrowserRouter>
       <Root />
       <Toasts />
+      <ParticleBurst />
     </BrowserRouter>
   )
 }
@@ -111,6 +117,8 @@ function Shell({ identity }: { identity: Identity }) {
   const load = useData((s) => s.load)
   const isOwner = identity.mode === 'owner'
 
+  const theme = useTheme((s) => s.theme)
+
   useEffect(() => {
     // 当前身份统一同步进本机账号缓存（登录 / OAuth / 切换 / 存量用户共用此入口）
     useAccounts.getState().upsert(toSavedAccount(identity))
@@ -120,7 +128,7 @@ function Shell({ identity }: { identity: Identity }) {
   if (status === 'loading') {
     return (
       <div className="flex min-h-dvh items-center justify-center text-accent">
-        <LoaderCircle size={30} className="animate-spin" />
+        {theme === 'puppy' ? <PuppyLoader /> : <LoaderCircle size={30} className="animate-spin" />}
       </div>
     )
   }

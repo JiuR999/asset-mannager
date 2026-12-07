@@ -2,10 +2,12 @@ import { useMemo, useState } from 'react'
 import { ArchiveRestore, CalendarDays, Pencil } from 'lucide-react'
 import { Navigate, useParams } from 'react-router'
 import { useData } from '../store/data'
+import { useTheme } from '../store/theme'
 import { useUi } from '../store/ui'
 import { toast } from '../store/toast'
 import { activeDays, dailyCost, fmtDaily, fmtMoney, todayStr } from '../lib/cost'
 import { categoryColor, iconComp } from '../lib/icons'
+import { PuppyBoneIcon, PuppyPawIcon, PuppyRetiredStamp } from '../components/PuppyMascot'
 import Thumb from '../components/Thumb'
 import FloatingBack from '../components/FloatingBack'
 
@@ -14,6 +16,7 @@ export default function AssetDetail() {
   const db = useData((s) => s.db)
   const saveAsset = useData((s) => s.saveAsset)
   const openForm = useUi((s) => s.openForm)
+  const isPuppy = useTheme((s) => s.theme) === 'puppy'
 
   const [retiring, setRetiring] = useState(false)
   const [retireDate, setRetireDate] = useState(todayStr())
@@ -86,10 +89,13 @@ export default function AssetDetail() {
       </div>
 
       {retired && (
-        <div className="mt-4 rounded-2xl bg-surface-2 p-4 text-sm text-ink-soft">
-          这件资产陪伴了 <span className="font-semibold text-ink">{days}</span> 天，
-          总价值 <span className="font-semibold text-ink">{fmtMoney(asset.price)}</span>，
-          折合每天 <span className="font-semibold text-ink">{fmtDaily(dailyCost(asset))}</span>。
+        <div className="mt-4 flex items-center justify-between gap-3 rounded-2xl bg-surface-2 p-4 text-sm text-ink-soft">
+          <div>
+            这件资产陪伴了 <span className="font-semibold text-ink">{days}</span> 天，
+            总价值 <span className="font-semibold text-ink">{fmtMoney(asset.price)}</span>，
+            折合每天 <span className="font-semibold text-ink">{fmtDaily(dailyCost(asset))}</span>。
+          </div>
+          {isPuppy && <PuppyRetiredStamp />}
         </div>
       )}
 
@@ -104,9 +110,9 @@ export default function AssetDetail() {
         {retired ? (
           <button
             onClick={restore}
-            className="flex w-full items-center justify-center gap-2 rounded-xl border border-line bg-surface py-3 text-sm font-medium text-ink"
+            className="puppy-btn-shadow flex w-full items-center justify-center gap-2 rounded-xl border border-line bg-surface py-3 text-sm font-medium text-ink"
           >
-            <ArchiveRestore size={16} /> 恢复在用
+            {isPuppy ? <PuppyPawIcon className="size-4 text-accent" /> : <ArchiveRestore size={16} />} 恢复在用
           </button>
         ) : (
           <button
@@ -114,8 +120,9 @@ export default function AssetDetail() {
               setRetireDate(todayStr())
               setRetiring(true)
             }}
-            className="w-full rounded-xl border border-line bg-surface py-3 text-sm font-medium text-ink"
+            className="puppy-btn-shadow flex w-full items-center justify-center gap-1.5 rounded-xl border border-line bg-surface py-3 text-sm font-medium text-ink"
           >
+            {isPuppy && <PuppyBoneIcon className="size-4 text-accent" />}
             已出坑？标记退役
           </button>
         )}

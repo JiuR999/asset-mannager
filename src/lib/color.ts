@@ -137,6 +137,20 @@ const EPAPER_PALETTE = [
   '#46535b',
 ]
 
+/** 线条小狗：马卡龙治愈色板 */
+const PUPPY_PALETTE = [
+  '#ff8fab',
+  '#fbbf24',
+  '#fb923c',
+  '#6ee7b7',
+  '#c4b5fd',
+  '#f472b6',
+  '#fda4af',
+  '#93c5fd',
+  '#fcd34d',
+  '#a78bfa',
+]
+
 /** 由主色派生一组合谐的图表色板（普通/玻璃主题跟随自定义配色） */
 function spreadFromHue(h: number, s: number, l: number): string[] {
   const offsets = [0, 24, -20, 40, -40, 12, -28, 52, -52, 8]
@@ -156,6 +170,7 @@ export function chartPalette(theme: ThemeId, customAccent: string | null): strin
     const [h, s, l] = rgbToHsl(r, g, b)
     return spreadFromHue(h, s, l)
   }
+  if (theme === 'puppy') return PUPPY_PALETTE
   if (theme === 'swiss') return SWISS_PALETTE
   if (theme === 'softmed') return SOFTMED_PALETTE
   if (theme === 'epaper' || theme === 'epaper-pro') return EPAPER_PALETTE

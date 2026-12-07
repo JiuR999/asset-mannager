@@ -12,14 +12,18 @@ import {
 } from 'recharts'
 import { activeDays, dailyCost, fmtDaily, fmtMoney } from '../lib/cost'
 import { chartPalette } from '../lib/color'
+import { useCountUp } from '../lib/useCountUp'
 import { useData } from '../store/data'
 import { useTheme } from '../store/theme'
+import SlidingTabs from '../components/SlidingTabs'
+import { PuppyBoneMedal, PuppyStatsBuddy } from '../components/PuppyMascot'
 import Thumb from '../components/Thumb'
 type Scope = 'all' | 'active' | 'retired'
 
 export default function Stats() {
   const db = useData((s) => s.db)
   const theme = useTheme((s) => s.theme)
+  const isPuppy = theme === 'puppy'
   const customAccent = useTheme((s) => s.customAccent)
   const [scope, setScope] = useState<Scope>('all')
   const [year, setYear] = useState<string>('recent')
@@ -38,6 +42,8 @@ export default function Stats() {
   const activeCount = db.assets.filter((a) => !a.retiredAt).length
   const retiredList = db.assets.filter((a) => a.retiredAt)
   const nowDaily = db.assets.filter((a) => !a.retiredAt).reduce((s, a) => s + dailyCost(a), 0)
+  const animatedSpend = useCountUp(totalSpend)
+  const animatedDaily = useCountUp(nowDaily)
   const avgService = retiredList.length
     ? Math.round(retiredList.reduce((s, a) => s + activeDays(a), 0) / retiredList.length)
     : 0
@@ -95,34 +101,31 @@ export default function Stats() {
       </header>
 
       {/* 范围切换 */}
-      <div className="paper-tabs flex gap-1 rounded-xl bg-surface-2 p-1 text-sm">
-        {(
-          [
-            ['all', '全部'],
-            ['active', '在用'],
-            ['retired', '已退役'],
-          ] as const
-        ).map(([k, label]) => (
-          <button
-            key={k}
-            onClick={() => setScope(k)}
-            className={`flex-1 rounded-lg py-1.5 transition ${scope === k ? 'bg-surface font-medium shadow-sm' : 'text-ink-soft'}`}
-          >
-            {label}
-          </button>
-        ))}
-      </div>
+      <SlidingTabs
+        value={scope}
+        onChange={setScope}
+        options={[
+          { key: 'all', label: '全部' },
+          { key: 'active', label: '在用' },
+          { key: 'retired', label: '已退役' },
+        ]}
+      />
 
       {/* 汇总卡 */}
       <div className="mt-3 grid grid-cols-2 gap-2.5">
         <div className="rounded-2xl bg-accent-soft p-4">
           <p className="text-[11px] text-ink-soft">总花费（{scope === 'all' ? '全部' : scope === 'active' ? '在用' : '已退役'}）</p>
-          <p className="mt-1 text-xl font-bold text-accent-ink">{fmtMoney(totalSpend)}</p>
+          <p className="mt-1 text-xl font-bold text-accent-ink">{fmtMoney(animatedSpend)}</p>
           <p className="text-[11px] text-ink-faint">{filtered.length} 件资产</p>
         </div>
-        <div className="rounded-2xl bg-surface p-4 shadow-sm">
+        <div className="relative rounded-2xl bg-surface p-4 shadow-sm">
+          {isPuppy && (
+            <div className="absolute -top-4 right-2">
+              <PuppyStatsBuddy />
+            </div>
+          )}
           <p className="text-[11px] text-ink-faint">每天合计消耗</p>
-          <p className="mt-1 text-xl font-bold text-ink">{fmtDaily(nowDaily)}</p>
+          <p className="mt-1 text-xl font-bold text-ink">{fmtDaily(animatedDaily)}</p>
           <p className="text-[11px] text-ink-faint">在用 {activeCount} 件</p>
         </div>
       </div>
@@ -217,7 +220,11 @@ export default function Stats() {
           <div className="space-y-2">
             {top.map((a, i) => (
               <div key={a.id} className="paper-row flex items-center gap-3 rounded-2xl bg-surface p-3 shadow-sm">
-                <span className="w-4 text-center text-sm font-bold text-ink-faint">{i + 1}</span>
+                {isPuppy && i < 3 ? (
+                  <PuppyBoneMedal rank={i} />
+                ) : (
+                  <span className="w-4 text-center text-sm font-bold text-ink-faint">{i + 1}</span>
+                )}
                 <Thumb asset={a} className="size-10" iconSize={18} />
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-sm font-medium">{a.name}</p>
