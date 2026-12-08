@@ -1,6 +1,6 @@
 import { useData } from '../store/data'
 import { useImageUrl } from '../lib/useImage'
-import { categoryColor, iconComp } from '../lib/icons'
+import { iconComp } from '../lib/icons'
 import type { Asset } from '../types'
 import { LoaderCircle } from 'lucide-react'
 
@@ -32,7 +32,7 @@ export default function Thumb({ asset, className = '', iconSize = 22 }: Props) {
   }
 
   return (
-    <div className={`flex shrink-0 items-center justify-center rounded-xl ${categoryColor(asset.categoryId ?? '?')} ${className}`}>
+    <div className={`flex shrink-0 items-center justify-center text-ink-soft ${className}`}>
       <Icon size={iconSize} />
     </div>
   )
