@@ -5,11 +5,10 @@ import { LiquidGlassNav } from 'webgl-liquid-glass'
 import { useUi } from '../store/ui'
 import { useTheme } from '../store/theme'
 import {
-  PuppyFabEars,
+  PuppyButtonPeek,
   PuppyNavHome,
   PuppyNavSettings,
   PuppyNavStats,
-  PuppyPawIcon,
 } from './PuppyMascot'
 
 const tabs = [
@@ -36,6 +35,7 @@ export default function BottomNav() {
 
   return (
     <div style={{ display: hidden ? 'none' : 'contents' }}>
+      {isPuppy && <div className="puppy-nav-shade" aria-hidden />}
       {navStyle === 'webgl' ? (
         <WebGLErrorBoundary fallback={<CssNav navigate={navigate} activeIndex={activeIndex} isPuppy={isPuppy} />}>
           <WebGLNav navigate={navigate} activeTo={activeTo} isPuppy={isPuppy} />
@@ -51,16 +51,11 @@ export default function BottomNav() {
         }}
         aria-label="添加资产"
         className={`group puppy-btn-shadow fixed bottom-[calc(env(safe-area-inset-bottom)+1.25rem)] right-4 z-40 flex size-14 items-center justify-center rounded-full bg-gradient-to-br from-hero-from to-hero-to text-white shadow-lg shadow-black/20 transition hover:scale-105 active:scale-95 ${
-          isPuppy ? 'overflow-visible' : ''
+          isPuppy ? 'puppy-add' : ''
         }`}
       >
-        {isPuppy && <PuppyFabEars />}
+        {isPuppy && <PuppyButtonPeek className="absolute -top-6" />}
         <Plus size={26} strokeWidth={2.5} className="transition-transform group-hover:rotate-90" />
-        {isPuppy && (
-          <span className="absolute -bottom-0.5 -right-0.5 flex size-5 items-center justify-center rounded-full border border-[#3b2d26]/30 bg-white text-accent shadow-xs">
-            <PuppyPawIcon className="size-3" />
-          </span>
-        )}
       </button>
     </div>
   )
@@ -106,6 +101,7 @@ function WebGLNav({
 
   return (
     <LiquidGlassNav
+      className={isPuppy ? 'puppy-glass-nav' : undefined}
       items={items}
       activeItem={activeTo}
       onItemChange={(id) => navigate(id)}
@@ -114,7 +110,7 @@ function WebGLNav({
       style={{
         zIndex: 40,
         bottom: 'calc(20px + env(safe-area-inset-bottom))',
-        transform: 'translateX(-50%)',
+        transform: isPuppy ? 'translateX(calc(-50% - 38px))' : 'translateX(-50%)',
         background: 'color-mix(in srgb, var(--surface) 65%, transparent)',
         boxShadow:
           '0 8px 32px rgba(15, 23, 42, 0.12), inset 0 0 0 1px color-mix(in srgb, var(--line) 85%, transparent)',
@@ -157,7 +153,7 @@ function CssNav({
       const pa = parent.getBoundingClientRect()
       const ra = a.getBoundingClientRect()
       const rb = b.getBoundingClientRect()
-      setGeom({ left: ra.left - pa.left, width: ra.width, step: rb.left - ra.left })
+      setGeom({ left: ra.left - pa.left - parent.clientLeft, width: ra.width, step: rb.left - ra.left })
     }
     measure()
     const ro = new ResizeObserver(measure)
@@ -223,7 +219,7 @@ function CssNav({
   const stretch = geom && dragging ? 1 + Math.min(Math.abs(drag) / geom.step, 1) * 0.4 : 1
 
   return (
-    <nav className="pb-safe pointer-events-none fixed inset-x-0 bottom-0 z-40 flex justify-center">
+    <nav className={`pb-safe pointer-events-none fixed inset-x-0 bottom-0 z-40 flex justify-center ${isPuppy ? 'puppy-nav' : ''}`}>
       <div
         ref={parentRef}
         className={`${PILL} ${dragging ? 'select-none' : ''}`}

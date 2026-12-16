@@ -2,6 +2,7 @@ import { useMemo, useState, type ReactNode } from 'react'
 import {
   Bar,
   BarChart,
+  CartesianGrid,
   Cell,
   Pie,
   PieChart,
@@ -16,7 +17,7 @@ import { useCountUp } from '../lib/useCountUp'
 import { useData } from '../store/data'
 import { useTheme } from '../store/theme'
 import SlidingTabs from '../components/SlidingTabs'
-import { PuppyBoneMedal, PuppyStatsBuddy } from '../components/PuppyMascot'
+import { EmptyPuppy, PuppyBoneMedal, PuppySummary } from '../components/PuppyMascot'
 import Thumb from '../components/Thumb'
 type Scope = 'all' | 'active' | 'retired'
 
@@ -44,6 +45,7 @@ export default function Stats() {
   const nowDaily = db.assets.filter((a) => !a.retiredAt).reduce((s, a) => s + dailyCost(a), 0)
   const animatedSpend = useCountUp(totalSpend)
   const animatedDaily = useCountUp(nowDaily)
+  const spendLabel = `总花费（${scope === 'all' ? '全部' : scope === 'active' ? '在用' : '已退役'}）`
   const avgService = retiredList.length
     ? Math.round(retiredList.reduce((s, a) => s + activeDays(a), 0) / retiredList.length)
     : 0
@@ -112,25 +114,33 @@ export default function Stats() {
       />
 
       {/* 汇总卡 */}
-      <div className="mt-3 grid grid-cols-2 gap-2.5">
-        <div className="rounded-2xl bg-accent-soft p-4">
-          <p className="text-[11px] text-ink-soft">总花费（{scope === 'all' ? '全部' : scope === 'active' ? '在用' : '已退役'}）</p>
-          <p className="mt-1 text-xl font-bold text-accent-ink">{fmtMoney(animatedSpend)}</p>
-          <p className="text-[11px] text-ink-faint">{filtered.length} 件资产</p>
+      {isPuppy ? (
+        <div className="mt-3 mb-4">
+          <PuppySummary label={spendLabel} amount={fmtMoney(animatedSpend)} stats>
+            <span>共 <b>{filtered.length}</b> 件</span>
+            {scope === 'retired' ? (
+              retiredList.length > 0 && <span>平均服役 <b>{avgService}</b> 天</span>
+            ) : (
+              <span>{scope === 'all' && `在用 ${activeCount} 件 · `}<b>{fmtDaily(animatedDaily)}</b>/天</span>
+            )}
+          </PuppySummary>
         </div>
-        <div className="relative rounded-2xl bg-surface p-4 shadow-sm">
-          {isPuppy && (
-            <div className="absolute -top-4 right-2">
-              <PuppyStatsBuddy />
-            </div>
-          )}
-          <p className="text-[11px] text-ink-faint">每天合计消耗</p>
-          <p className="mt-1 text-xl font-bold text-ink">{fmtDaily(animatedDaily)}</p>
-          <p className="text-[11px] text-ink-faint">在用 {activeCount} 件</p>
+      ) : (
+        <div className="mt-3 grid grid-cols-2 gap-2.5">
+          <div className="rounded-2xl bg-accent-soft p-4">
+            <p className="text-[11px] text-ink-soft">{spendLabel}</p>
+            <p className="mt-1 text-xl font-bold text-accent-ink">{fmtMoney(animatedSpend)}</p>
+            <p className="text-[11px] text-ink-faint">{filtered.length} 件资产</p>
+          </div>
+          <div className="relative rounded-2xl bg-surface p-4 shadow-sm">
+            <p className="text-[11px] text-ink-faint">每天合计消耗</p>
+            <p className="mt-1 text-xl font-bold text-ink">{fmtDaily(animatedDaily)}</p>
+            <p className="text-[11px] text-ink-faint">在用 {activeCount} 件</p>
+          </div>
         </div>
-      </div>
+      )}
 
-      {retiredList.length > 0 && (
+      {retiredList.length > 0 && (!isPuppy || scope === 'all') && (
         <div className="mt-2.5 rounded-2xl bg-surface-2 p-4 text-xs leading-relaxed text-ink-soft">
           已退役 <span className="font-semibold text-ink">{retiredList.length}</span> 件 · 总价值{' '}
           <span className="font-semibold text-ink">{fmtMoney(retiredList.reduce((s, a) => s + a.price, 0))}</span> ·
@@ -142,6 +152,7 @@ export default function Stats() {
       <Section title="花费趋势">
         <div className="mb-3 flex justify-end">
           <select
+            aria-label="花费趋势时段"
             value={year}
             onChange={(e) => setYear(e.target.value)}
             className="rounded-lg bg-surface-2 px-2 py-1 text-xs text-ink-soft outline-none"
@@ -154,25 +165,40 @@ export default function Stats() {
             ))}
           </select>
         </div>
-        <ResponsiveContainer width="100%" height={200}>
-          <BarChart data={monthly} margin={{ top: 4, right: 4, left: 4, bottom: 0 }}>
-            <XAxis dataKey="month" tick={{ fontSize: 10, fill: '#a3a3a3' }} axisLine={false} tickLine={false} interval="preserveStartEnd" />
-            <YAxis hide />
-            <Tooltip
-              cursor={{ fill: 'rgba(0,0,0,0.03)' }}
-              formatter={(v) => [fmtMoney(Number(v)), '花费']}
-              contentStyle={{ borderRadius: 12, border: 'none', boxShadow: '0 4px 12px rgba(0,0,0,0.08)', fontSize: 12 }}
-            />
-            <Bar dataKey="amount" fill="var(--accent)" radius={[6, 6, 0, 0]} maxBarSize={28} />
-          </BarChart>
-        </ResponsiveContainer>
+        {isPuppy && monthly.every((m) => m.amount === 0) ? (
+          <div className="clear-both flex flex-col items-center gap-2 py-6 text-sm text-ink-faint">
+            <EmptyPuppy retired={scope === 'retired'} />
+            这段时间没有花费记录
+          </div>
+        ) : (
+          <ResponsiveContainer width="100%" height={200}>
+            <BarChart data={monthly} margin={{ top: isPuppy ? 8 : 4, right: 4, left: 4, bottom: 0 }}>
+              {isPuppy && <CartesianGrid vertical={false} stroke="var(--line)" strokeDasharray="4 4" />}
+              <XAxis
+                dataKey="month"
+                tick={{ fontSize: 10, fill: isPuppy ? 'var(--ink-faint)' : '#a3a3a3' }}
+                axisLine={false}
+                tickLine={false}
+                interval={isPuppy ? 0 : 'preserveStartEnd'}
+                tickFormatter={isPuppy ? (month: string) => month.replace('月', '').padStart(2, '0') : undefined}
+              />
+              <YAxis hide={!isPuppy} width={42} tick={{ fontSize: 10, fill: 'var(--ink-faint)' }} axisLine={false} tickLine={false} />
+              <Tooltip
+                cursor={{ fill: 'rgba(0,0,0,0.03)' }}
+                formatter={(v) => [fmtMoney(Number(v)), '花费']}
+                contentStyle={{ borderRadius: 12, border: 'none', boxShadow: '0 4px 12px rgba(0,0,0,0.08)', fontSize: 12 }}
+              />
+              <Bar dataKey="amount" fill="var(--accent)" stroke={isPuppy ? 'var(--accent-ink)' : 'none'} radius={[6, 6, 0, 0]} maxBarSize={28} />
+            </BarChart>
+          </ResponsiveContainer>
+        )}
       </Section>
 
       {/* 分类占比 */}
       {byCategory.length > 0 && (
         <Section title="分类占比">
-          <div className="flex items-center">
-            <div className="relative" style={{ width: '45%' }}>
+          <div className={`flex items-center ${isPuppy ? 'flex-col sm:flex-row' : ''}`}>
+            <div className={isPuppy ? 'relative w-full sm:w-[45%]' : 'relative w-[45%]'}>
               <ResponsiveContainer width="100%" height={180}>
                 <PieChart>
                   <Pie
@@ -197,16 +223,16 @@ export default function Stats() {
               </ResponsiveContainer>
               <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
                 <span className="text-[11px] text-ink-faint">总花费</span>
-                <span className="text-sm font-bold text-ink">{fmtMoney(totalSpend)}</span>
+                <span className={`font-bold text-ink ${isPuppy && fmtMoney(totalSpend).length > 10 ? 'max-w-20 text-center text-xs wrap-anywhere' : 'text-sm'}`}>{fmtMoney(totalSpend)}</span>
               </div>
             </div>
-            <div className="flex-1 space-y-1.5 pl-2">
+            <div className={`flex-1 space-y-1.5 pl-2 ${isPuppy ? 'w-full min-w-0' : ''}`}>
               {byCategory.slice(0, 7).map((c, i) => (
                 <div key={c.name} className="flex items-center gap-2 text-xs">
                   <span className="size-2.5 shrink-0 rounded-full" style={{ background: colors[i % colors.length] }} />
                   <span className="flex-1 truncate text-ink-soft">{c.name}</span>
                   <span className="text-ink-faint">{Math.round((c.value / (totalSpend || 1)) * 100)}%</span>
-                  <span className="w-16 text-right font-medium text-ink">{fmtMoney(c.value)}</span>
+                  <span className="min-w-16 text-right font-medium text-ink">{fmtMoney(c.value)}</span>
                 </div>
               ))}
             </div>
@@ -246,7 +272,7 @@ export default function Stats() {
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <div className="mt-5 rounded-2xl bg-surface p-4 shadow-sm">
+    <div className="stats-section mt-5 rounded-2xl bg-surface p-4 shadow-sm">
       <h2 className="mb-3 text-sm font-semibold text-ink">{title}</h2>
       {children}
     </div>

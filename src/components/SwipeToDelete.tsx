@@ -154,7 +154,7 @@ export default function SwipeToDelete({
             confirming
               ? 'bg-danger'
               : isPuppy
-                ? 'bg-[#ff7aa2] hover:bg-[#f25c8a]'
+                ? 'bg-danger-soft text-danger! hover:bg-[#ffd1c9]'
                 : 'bg-danger/90 hover:bg-danger'
           }`}
         >

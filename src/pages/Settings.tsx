@@ -5,11 +5,13 @@ import { useData } from '../store/data'
 import { useTheme, type ThemeId } from '../store/theme'
 import { PAPER_SOLIDS, PAPER_TEXTURES } from '../lib/paperBg'
 import { toast } from '../store/toast'
-import { categoryColor, iconComp } from '../lib/icons'
+import { categoryColor } from '../lib/icons'
+import AssetIcon from '../components/AssetIcon'
 import { todayStr } from '../lib/cost'
+import { PUPPY_ACCENT } from '../lib/color'
+import hug from '../assets/puppy/hug.webp'
 import FloatingBack from '../components/FloatingBack'
 import CategoryEditor from '../components/CategoryEditor'
-import { PuppyMiniAvatar } from '../components/PuppyMascot'
 import type { Category, GuestUser } from '../types'
 
 const THEMES: { id: ThemeId; label: string; desc: string; swatch: string }[] = [
@@ -21,11 +23,11 @@ const THEMES: { id: ThemeId; label: string; desc: string; swatch: string }[] = [
   { id: 'softmed', label: '舒缓青碧', desc: '柔和医健', swatch: '#0891b2' },
   { id: 'epaper', label: '电子纸', desc: '纸感护眼', swatch: '#b08b2e' },
   { id: 'epaper-pro', label: '电子纸 Pro', desc: '纸间手账 · 可换纸', swatch: '#a8801f' },
-  { id: 'puppy', label: '线条小狗', desc: '软萌治愈 · 互动彩蛋', swatch: '#ff8fab' },
+  { id: 'puppy', label: '线条小狗', desc: '小白和小棕的手账', swatch: PUPPY_ACCENT },
 ]
 
 const PRESETS = ['#0ea5e9', '#06b6d4', '#2563eb', '#6366f1', '#8b5cf6', '#0d9488', '#059669', '#334155']
-const PUPPY_PRESETS = ['#ff7aa2', '#fbbf24', '#fb923c', '#34d399', '#a78bfa', '#f472b6', '#60a5fa']
+const PUPPY_PRESETS = [PUPPY_ACCENT, '#f89987', '#ff7aa2', '#ffa95a', '#9bc9a0', '#8fc4f0', '#b6a2ec']
 
 function genCode(len = 6): string {
   const chars = 'abcdefghjkmnpqrstuvwxyz23456789'
@@ -71,7 +73,7 @@ export default function Settings() {
   const [savingUser, setSavingUser] = useState(false)
 
   const isOwner = identity.mode === 'owner'
-  const defaultAccent = theme === 'normal' ? '#0ea5e9' : theme === 'puppy' ? '#ff7aa2' : '#6366f1'
+  const defaultAccent = theme === 'normal' ? '#0ea5e9' : theme === 'puppy' ? PUPPY_ACCENT : '#6366f1'
   const activePresets = theme === 'puppy' ? PUPPY_PRESETS : PRESETS
 
   useEffect(() => {
@@ -219,18 +221,19 @@ export default function Settings() {
         <div className="grid grid-cols-2 gap-2.5">
           {THEMES.map((t) => {
             const active = theme === t.id
-            const swatch = (t.id === 'normal' || t.id === 'glass' || t.id === 'liquid' || t.id === 'puppy') && customAccent ? customAccent : t.swatch
+            const swatch = (t.id === 'normal' || t.id === 'glass' || t.id === 'liquid') && customAccent ? customAccent : t.swatch
             return (
               <button
                 key={t.id}
                 onClick={() => setTheme(t.id)}
-                className={`relative rounded-2xl border p-3 text-left transition ${
+                aria-pressed={active}
+                className={`relative rounded-2xl border p-3 text-left transition ${t.id === 'puppy' ? 'col-span-2' : ''} ${
                   active ? 'border-accent bg-accent-soft' : 'border-line bg-surface hover:border-accent/40'
                 }`}
               >
                 <div className="flex items-center gap-2">
                   {t.id === 'puppy' ? (
-                    <PuppyMiniAvatar bg={customAccent ?? '#ffe5ec'} />
+                    <img src={hug} alt="" className="mr-1 w-20" />
                   ) : (
                     <span className="size-7 shrink-0 rounded-full border border-black/10" style={{ background: swatch }} />
                   )}
@@ -296,11 +299,11 @@ export default function Settings() {
           <div className="mt-3 border-t border-line pt-3">
             <div className="flex items-center justify-between">
               <p className="text-xs font-medium text-ink-soft">
-                {theme === 'puppy' ? '小狗马卡龙配色' : '自定义配色'}
+                {theme === 'puppy' ? '小狗手账配色' : '自定义配色'}
               </p>
               {customAccent && (
                 <button onClick={() => setCustomAccent(null)} className="text-xs text-accent-ink">
-                  {theme === 'normal' ? '重置为清透冰蓝' : theme === 'puppy' ? '重置为蜜桃粉' : '重置为静谧靛蓝'}
+                  {theme === 'normal' ? '重置为清透冰蓝' : theme === 'puppy' ? '重置为奶油黄' : '重置为静谧靛蓝'}
                 </button>
               )}
             </div>
@@ -489,12 +492,11 @@ export default function Settings() {
         </div>
         <div className="space-y-1">
           {db.categories.map((c) => {
-            const Icon = iconComp(c.icon)
             const count = db.assets.filter((a) => a.categoryId === c.id).length
             return (
               <div key={c.id} className="flex items-center gap-3 rounded-xl px-1 py-2">
-                <span className={`flex size-8 items-center justify-center rounded-lg ${categoryColor(c.id)}`}>
-                  <Icon size={16} />
+                <span className={`flex size-8 items-center justify-center rounded-lg ${categoryColor(c.id, theme === 'puppy')}`}>
+                  <AssetIcon name={c.icon} size={16} />
                 </span>
                 <span className="flex-1 text-sm">{c.name}</span>
                 <span className="text-xs text-ink-faint">{count} 件</span>

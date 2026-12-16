@@ -114,9 +114,15 @@ const COLOR_CLASSES = [
   'bg-slate-100 text-slate-600',
 ]
 
-export function categoryColor(id: string): string {
+const PUPPY_COLORS = [
+  'bg-[#ffe6ae]', 'bg-[#cde6f7]', 'bg-[#ffd8d0]', 'bg-[#e2dbf8]',
+  'bg-[#d8ebc9]', 'bg-[#f9d9e6]', 'bg-[#ccebe2]', 'bg-[#ffe1c3]',
+]
+
+export function categoryColor(id: string, puppy = false): string {
   let h = 0
   for (let i = 0; i < id.length; i++) h = (h * 31 + id.charCodeAt(i)) >>> 0
+  if (puppy) return `puppy-icon text-ink ${PUPPY_COLORS[h % PUPPY_COLORS.length]}`
   return COLOR_CLASSES[h % COLOR_CLASSES.length]
 }
 

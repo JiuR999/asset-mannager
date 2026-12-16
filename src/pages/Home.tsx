@@ -1,5 +1,5 @@
 import { useMemo, useState, type ReactNode } from 'react'
-import { CloudOff, Search } from 'lucide-react'
+import { ArrowDownWideNarrow, ChevronDown, CloudCheck, CloudOff, Search } from 'lucide-react'
 import { useAuth } from '../store/auth'
 import { useAccounts } from '../store/accounts'
 import { useData } from '../store/data'
@@ -16,11 +16,10 @@ import SlidingTabs from '../components/SlidingTabs'
 import SwipeToDelete from '../components/SwipeToDelete'
 import {
   EmptyPuppy,
-  PeekingPuppy,
   PuppyBoneIcon,
-  PuppyButtonPeek,
-  PuppyHeroPattern,
+  PuppyMiniAvatar,
   PuppyPawIcon,
+  PuppySummary,
 } from '../components/PuppyMascot'
 
 type Tab = 'active' | 'retired'
@@ -51,6 +50,7 @@ export default function Home() {
   const sumValue = useMemo(() => active.reduce((s, a) => s + a.price, 0), [active])
   const animatedDaily = useCountUp(sumDaily)
   const animatedValue = useCountUp(sumValue)
+  const filtering = cat !== null || !!query.trim()
 
   const list = useMemo(() => {
     let arr = db.assets.filter((a) => (tab === 'active' ? !a.retiredAt : !!a.retiredAt))
@@ -73,19 +73,26 @@ export default function Home() {
           onClick={() => setAccountOpen(true)}
           {...longPress}
           aria-label="切换账号"
-          className="-ml-1 flex items-center gap-2.5 rounded-2xl p-1 text-left active:scale-[0.98]"
+          className="-ml-1 flex min-w-0 items-center gap-2.5 rounded-2xl p-1 text-left active:scale-[0.98]"
         >
-          <Avatar
-            name={identity.name}
-            avatar={currentAccount?.avatar}
-            isOwner={identity.mode === 'owner'}
-            size={40}
-          />
-          <div>
-            <h1 className="text-lg font-bold leading-tight">嗨，{identityName}</h1>
+          {isPuppy && !currentAccount?.avatar ? (
+            <PuppyMiniAvatar size={44} />
+          ) : (
+            <Avatar
+              name={identity.name}
+              avatar={currentAccount?.avatar}
+              isOwner={identity.mode === 'owner'}
+              size={40}
+            />
+          )}
+          <div className="min-w-0">
+            <h1 className="flex items-center gap-1 text-lg font-bold leading-tight">
+              <span className="truncate">嗨，{identityName}</span>
+              {isPuppy && <ChevronDown className="shrink-0" size={15} />}
+            </h1>
             <p className="flex items-center gap-1 text-xs text-ink-faint">
               彦豆小库
-              {isPuppy && <PuppyBoneIcon className="size-3 text-accent" />}
+              {isPuppy && <PuppyBoneIcon className="w-4 -rotate-12 text-ink-soft" />}
             </p>
           </div>
         </button>
@@ -93,30 +100,20 @@ export default function Home() {
       </header>
 
       {/* 总览卡 */}
-      <div
-        className={`relative rounded-2xl bg-gradient-to-br from-hero-from to-hero-to p-4 text-white shadow-md shadow-black/10 ${
-          isPuppy ? 'border-2 border-[#3b2d26]/18 shadow-[0_4px_0_rgba(59,45,38,0.1)]' : ''
-        }`}
-      >
-        {isPuppy && <PuppyHeroPattern />}
-        {isPuppy && (
-          <div className="absolute -top-7 right-3 z-20">
-            <PeekingPuppy />
-          </div>
-        )}
-        <div className="relative z-10 flex items-end justify-between">
-          <div>
-            <p className="flex items-center gap-1 text-xs text-white/85">
-              {isPuppy && <PuppyPawIcon className="size-3" />}
-              <span>在用 {active.length} 件 · 合计 {fmtMoney(animatedValue)}</span>
-            </p>
-            <p className="mt-1 text-3xl font-bold tracking-tight">
-              {fmtDaily(animatedDaily)}
-              <span className="ml-1 text-sm font-normal text-white/85">/ 天</span>
-            </p>
-          </div>
+      {isPuppy ? (
+        <PuppySummary label="日均成本" amount={fmtDaily(animatedDaily)}>
+          <span>在用 <b>{active.length}</b> 件</span>
+          <span>总值 <b>{fmtMoney(animatedValue)}</b></span>
+        </PuppySummary>
+      ) : (
+        <div className="relative rounded-2xl bg-gradient-to-br from-hero-from to-hero-to p-4 text-white shadow-md shadow-black/10">
+          <p className="text-xs text-white/85">在用 {active.length} 件 · 合计 {fmtMoney(animatedValue)}</p>
+          <p className="mt-1 text-3xl font-bold tracking-tight">
+            {fmtDaily(animatedDaily)}
+            <span className="ml-1 text-sm font-normal text-white/85">/ 天</span>
+          </p>
         </div>
-      </div>
+      )}
 
       {/* 在用 / 已退役 */}
       <SlidingTabs
@@ -134,28 +131,29 @@ export default function Home() {
 
       {/* 搜索 + 排序 */}
       <div className="mt-3 flex gap-2">
-        <div className="paper-line flex flex-1 items-center gap-2 rounded-xl bg-surface px-3 shadow-sm">
-          {isPuppy ? (
-            <PuppyPawIcon className="size-4 shrink-0 text-accent" />
-          ) : (
-            <Search size={16} className="shrink-0 text-ink-faint" />
-          )}
+        <div className="paper-line flex min-w-0 flex-1 items-center gap-2 rounded-xl bg-surface px-3 shadow-sm">
+          <Search size={16} className="shrink-0 text-ink-faint" />
           <input
+            aria-label="搜索资产"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder={isPuppy ? '搜索小库里的宝贝汪~' : '搜索资产'}
-            className="w-full bg-transparent py-2.5 text-sm outline-none"
+            placeholder={isPuppy ? '搜索名称或备注' : '搜索资产'}
+            className="min-w-0 w-full bg-transparent py-2.5 text-sm outline-none"
           />
         </div>
-        <select
-          value={sort}
-          onChange={(e) => setSort(e.target.value as Sort)}
-          className="paper-line rounded-xl bg-surface px-2 text-xs text-ink-soft shadow-sm outline-none"
-        >
-          <option value="daily">按日均</option>
-          <option value="price">按金额</option>
-          <option value="date">按日期</option>
-        </select>
+        <label className="relative flex">
+          {isPuppy && <ArrowDownWideNarrow size={16} className="pointer-events-none absolute left-3 self-center" />}
+          <select
+            aria-label="排序方式"
+            value={sort}
+            onChange={(e) => setSort(e.target.value as Sort)}
+            className="paper-line rounded-xl bg-surface px-2 text-xs text-ink-soft shadow-sm outline-none"
+          >
+            <option value="daily">按日均</option>
+            <option value="price">按金额</option>
+            <option value="date">按日期</option>
+          </select>
+        </label>
       </div>
 
       {/* 分类筛选 */}
@@ -193,14 +191,23 @@ export default function Home() {
           </SwipeToDelete>
         ))}
         {list.length === 0 && (
-          <div className="flex flex-col items-center gap-3 py-14 text-center">
-            {isPuppy && <EmptyPuppy />}
+          <div className={`flex flex-col items-center gap-3 text-center ${isPuppy ? 'py-6' : 'py-14'}`}>
+            {isPuppy && <EmptyPuppy retired={tab === 'retired' && !filtering} />}
             <p className="text-sm text-ink-faint">
-              {tab === 'active' ? '还没有在用的资产' : '没有已退役的资产'}
+              {isPuppy && filtering ? '没有找到符合条件的资产' : tab === 'active' ? '还没有在用的资产' : '没有已退役的资产'}
             </p>
-            {tab === 'active' && (
+            {isPuppy && filtering ? (
+              <button
+                className="rounded-full bg-accent-soft px-4 py-2 text-sm font-semibold text-accent-ink"
+                onClick={() => {
+                  setQuery('')
+                  setCat(null)
+                }}
+              >
+                清除筛选
+              </button>
+            ) : tab === 'active' && (
               <div className="relative mt-2">
-                {isPuppy && <PuppyButtonPeek className="mx-auto -mb-1.5" />}
                 <button
                   onClick={() => openForm(null)}
                   className="puppy-btn-shadow flex items-center gap-1.5 rounded-full bg-accent px-5 py-2.5 text-sm font-medium text-white"
@@ -231,9 +238,9 @@ function SyncBadge({ sync, onRetry, isPuppy }: { sync: string; onRetry: () => vo
     )
   }
   return (
-    <span className="flex items-center gap-1.5 text-xs text-ink-faint">
+    <span className="flex shrink-0 items-center gap-1.5 text-xs text-ink-faint">
       {isPuppy ? (
-        <PuppyPawIcon className={`size-3 ${sync === 'saving' ? 'text-amber-400 animate-pulse' : 'text-emerald-400'}`} />
+        <CloudCheck size={17} className={sync === 'saving' ? 'text-amber-700 animate-pulse' : 'text-[#508664]'} />
       ) : (
         <span className={`size-1.5 rounded-full ${sync === 'saving' ? 'bg-amber-400' : 'bg-emerald-400'}`} />
       )}
@@ -247,6 +254,7 @@ function Chip({ active, onClick, children }: { active: boolean; onClick: () => v
   return (
     <button
       onClick={onClick}
+      aria-pressed={active}
       className={`paper-chip flex shrink-0 items-center gap-1 rounded-full px-3 py-1.5 text-xs transition ${
         active ? 'bg-accent text-white shadow-xs' : 'bg-surface text-ink-soft shadow-sm'
       }`}

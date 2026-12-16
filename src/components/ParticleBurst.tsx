@@ -36,10 +36,10 @@ export default function ParticleBurst() {
     const disabled = !motionEnhanced || theme === 'epaper' || theme === 'epaper-pro'
 
     const spawn = (x: number, y: number) => {
-      if (disabled) return
+      if (disabled || (theme === 'puppy' && window.matchMedia('(prefers-reduced-motion: reduce)').matches)) return
       const isPuppy = theme === 'puppy'
       const palette = isPuppy
-        ? ['#ff7aa2', '#ffb3c6', '#fbbf24', '#fb923c', '#c4b5fd']
+        ? ['#f58e85', '#ffcf58', '#8bb899', '#f5aa67', '#9abfdf']
         : ['#0ea5e9', '#38bdf8', '#6366f1', '#10b981', '#f59e0b']
 
       const count = 20

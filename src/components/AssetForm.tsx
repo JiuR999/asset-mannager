@@ -5,13 +5,13 @@ import { useTheme } from '../store/theme'
 import { useUi } from '../store/ui'
 import { toast } from '../store/toast'
 import { todayStr } from '../lib/cost'
-import { iconComp } from '../lib/icons'
+import { categoryColor } from '../lib/icons'
+import AssetIcon from './AssetIcon'
 import type { Asset } from '../types'
 import IconPicker from './IconPicker'
 import CategoryEditor from './CategoryEditor'
 import { triggerBurst } from './ParticleBurst'
 import { PuppyButtonPeek, PuppyPawIcon } from './PuppyMascot'
-import { categoryColor } from '../lib/icons'
 
 export default function AssetForm() {
   const open = useUi((s) => s.assetFormOpen)
@@ -65,8 +65,6 @@ export default function AssetForm() {
     setNote('')
   }
   if (!open) return null
-
-  const Icon = iconComp(icon)
 
   const pickPhoto = (file: File | undefined) => {
     if (!file) return
@@ -133,8 +131,8 @@ export default function AssetForm() {
               {photo ? (
                 <img src={photo} alt="" className="size-20 rounded-2xl object-cover" />
               ) : (
-                <div className={`flex size-20 items-center justify-center rounded-2xl ${categoryColor(categoryId ?? '?')}`}>
-                  <Icon size={32} />
+                <div className={`flex size-20 items-center justify-center rounded-2xl ${categoryColor(categoryId ?? '?', isPuppy)}`}>
+                  <AssetIcon name={icon} size={32} />
                 </div>
               )}
               {photo && (
@@ -267,8 +265,8 @@ export default function AssetForm() {
           )}
         </div>
 
-        <div className="pb-safe relative px-5 pb-4 pt-2">
-          {isPuppy && <PuppyButtonPeek className="mx-auto -mb-2" />}
+        <div className="relative px-5 pb-[calc(1rem+env(safe-area-inset-bottom))] pt-2">
+          {isPuppy && <PuppyButtonPeek className="relative mx-auto -mb-1.5" />}
           <button
             onClick={submit}
             disabled={saving}

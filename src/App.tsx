@@ -5,7 +5,7 @@ import { useAuth } from './store/auth'
 import { toSavedAccount, useAccounts } from './store/accounts'
 import { useData } from './store/data'
 import { useTheme, type ThemeId } from './store/theme'
-import { deriveAccent, deriveGlassBg } from './lib/color'
+import { deriveAccent, deriveGlassBg, PUPPY_ACCENT } from './lib/color'
 import { PAPER_TEXTURES } from './lib/paperBg'
 import { toast } from './store/toast'
 import type { Identity } from './types'
@@ -31,7 +31,7 @@ const THEME_META: Record<ThemeId, string> = {
   softmed: '#0891b2',
   epaper: '#fdfbf7',
   'epaper-pro': '#faf7ef',
-  puppy: '#ff8fab',
+  puppy: PUPPY_ACCENT,
 }
 
 const ACCENT_VARS = ['--accent', '--accent-2', '--accent-soft', '--accent-ink', '--hero-from', '--hero-to']
@@ -53,7 +53,7 @@ export default function App() {
     root.style.setProperty('--radius-scale', String(radiusScale))
     const meta = document.querySelector('meta[name="theme-color"]')
 
-    if ((theme === 'normal' || theme === 'glass' || theme === 'liquid' || theme === 'puppy') && customAccent) {
+    if ((theme === 'normal' || theme === 'glass' || theme === 'liquid') && customAccent) {
       const p = deriveAccent(customAccent)
       root.style.setProperty('--accent', p.accent)
       root.style.setProperty('--accent-2', p.accent2)
@@ -75,7 +75,10 @@ export default function App() {
     } else {
       ACCENT_VARS.forEach((v) => root.style.removeProperty(v))
       GLASS_BG_VARS.forEach((v) => root.style.removeProperty(v))
-      meta?.setAttribute('content', THEME_META[theme] ?? THEME_META.normal)
+      // 小狗主题在 CSS 中混入奶油色，深浅自选色都能保留深色文字。
+      const accent = theme === 'puppy' ? customAccent ?? PUPPY_ACCENT : null
+      if (accent) root.style.setProperty('--accent', accent)
+      meta?.setAttribute('content', accent ?? THEME_META[theme] ?? THEME_META.normal)
     }
 
     // 电子纸 Pro：纸张背景（纹理挂图 / 纯色覆盖 --bg），切走主题时清理
@@ -125,7 +128,8 @@ function Shell({ identity }: { identity: Identity }) {
     load(identity.name)
   }, [identity, load])
 
-  if (status === 'loading') {
+  // 直达详情页时，先等待账本加载，避免用初始空列表判断资产不存在。
+  if (status === 'idle' || status === 'loading') {
     return (
       <div className="flex min-h-dvh items-center justify-center text-accent">
         {theme === 'puppy' ? <PuppyLoader /> : <LoaderCircle size={30} className="animate-spin" />}

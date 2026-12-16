@@ -1,6 +1,6 @@
 import { useData } from '../store/data'
 import { useImageUrl } from '../lib/useImage'
-import { iconComp } from '../lib/icons'
+import AssetIcon from './AssetIcon'
 import type { Asset } from '../types'
 import { LoaderCircle } from 'lucide-react'
 
@@ -15,7 +15,6 @@ export default function Thumb({ asset, className = '', iconSize = 22 }: Props) {
   const space = useData((s) => s.space)
   const url = useImageUrl(asset.photo, space)
   const cat = useData((s) => s.db.categories.find((c) => c.id === asset.categoryId))
-  const Icon = iconComp(asset.icon ?? cat?.icon)
 
   if (asset.photo) {
     return (
@@ -33,7 +32,7 @@ export default function Thumb({ asset, className = '', iconSize = 22 }: Props) {
 
   return (
     <div className={`flex shrink-0 items-center justify-center text-ink-soft ${className}`}>
-      <Icon size={iconSize} />
+      <AssetIcon name={asset.icon ?? cat?.icon} size={iconSize} />
     </div>
   )
 }

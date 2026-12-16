@@ -1,0 +1,355 @@
+/* 线条小狗 · 奶油格子手账 */
+:root[data-theme="puppy"] {
+  --bg: #fffaf0;
+  --surface: #fffefa;
+  --surface-2: #f7efdf;
+  --line: #e1d6c4;
+  --ink: #38271e;
+  --ink-soft: #695545;
+  --ink-faint: #816f60;
+  --danger: #b54339;
+  --danger-soft: #ffe4dd;
+  --radius-base-lg: .75rem;
+  --radius-base-xl: 1rem;
+  --radius-base-2xl: 1.25rem;
+  --radius-base-3xl: 1.6rem;
+
+  /* --accent 保留取色器原色，分别调和按钮底色、纸面和文字。 */
+  --puppy-fill: color-mix(in srgb, var(--accent) 36%, #fff9e8);
+  --puppy-border: #594334;
+  --accent-soft: color-mix(in srgb, var(--accent) 26%, #fffefa);
+  --accent-ink: color-mix(in srgb, var(--accent) 22%, #432719);
+  --puppy-dock: min(calc(100% - 2rem), 25rem);
+}
+
+@supports (color: oklch(from white l c h)) {
+  :root[data-theme="puppy"] {
+    --puppy-fill: oklch(from color-mix(in srgb, var(--accent) 66%, #fff9e8) max(.79, l) c h);
+  }
+}
+
+[data-theme="puppy"] body {
+  background-image:
+    linear-gradient(#ac7c3d0b 1px, transparent 1px),
+    linear-gradient(90deg, #ac7c3d0b 1px, transparent 1px);
+  background-size: 24px 24px;
+  font-family: ui-rounded, "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+
+[data-theme="puppy"] :is(button, a, select, input, textarea):focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+
+[data-theme="puppy"] .bg-surface.shadow-sm {
+  border: 1px solid var(--line);
+  box-shadow: 0 2px 0 #70562d12;
+}
+
+[data-theme="puppy"] .bg-accent.text-white,
+[data-theme="puppy"] .puppy-add {
+  color: var(--ink);
+  background: var(--puppy-fill);
+}
+
+[data-theme="puppy"] .puppy-btn-shadow {
+  border: 2px solid var(--ink);
+  box-shadow: 0 3px 0 var(--ink);
+  font-weight: 650;
+  transition: translate .16s ease, box-shadow .16s ease;
+}
+
+[data-theme="puppy"] .puppy-btn-shadow:active:not(:disabled) {
+  translate: 0 2px;
+  box-shadow: 0 1px 0 var(--ink);
+}
+
+/* 总览：数字区域和插画分别占一列，内容变长仍能换行。 */
+.puppy-summary {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 45%;
+  gap: 4px;
+  align-items: center;
+  padding: clamp(1rem, 3.5vw, 1.5rem) clamp(.55rem, 2.6vw, 1.5rem) clamp(1rem, 3.5vw, 1.5rem) clamp(1rem, 4.5vw, 2rem);
+  border: 2px solid var(--ink);
+  box-shadow: 0 3px 0 var(--ink);
+  background-color: var(--puppy-fill);
+  background-image:
+    linear-gradient(90deg, #fffc 0%, #fff5 28%, transparent 76%),
+    linear-gradient(#ffffff35 50%, transparent 50%),
+    linear-gradient(90deg, #ffffff35 50%, transparent 50%);
+  background-size: auto, 30px 30px, 30px 30px;
+  overflow-wrap: anywhere;
+}
+
+.puppy-summary > div:first-child {
+  container-type: inline-size;
+}
+
+.puppy-totals {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .2rem 1rem;
+  overflow: hidden;
+}
+
+.puppy-totals span + span::before {
+  content: "";
+  position: absolute;
+  height: 1em;
+  margin: .2em 0 0 -.5rem;
+  border-left: 1px solid #38271e55;
+}
+
+.puppy-amount {
+  margin: .15em 0 .28em;
+  font-size: clamp(1.6rem, 21cqw, 2.85rem);
+  font-weight: 800;
+  letter-spacing: -.035em;
+  line-height: 1.1;
+}
+
+.puppy-amount[data-compact="true"] {
+  font-size: clamp(1.25rem, 15cqw, 2.2rem);
+}
+
+.puppy-art {
+  display: grid;
+  place-items: center;
+  justify-self: center;
+  width: min(100%, 14rem);
+}
+
+.puppy-friends {
+  aspect-ratio: 1.65;
+  border-radius: var(--radius-xl);
+}
+
+.puppy-friends img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  transition: opacity .16s ease;
+}
+
+.puppy-speech {
+  position: absolute;
+  bottom: 100%;
+  right: 6%;
+  padding: .3rem .65rem;
+  color: var(--ink);
+  background: var(--surface);
+  border: 1.5px solid var(--ink);
+  border-radius: 1rem;
+  box-shadow: 0 2px 0 var(--ink);
+  font-size: .75rem;
+  font-weight: 600;
+  white-space: nowrap;
+  rotate: -4deg;
+}
+
+.puppy-login .puppy-speech {
+  right: 20%;
+}
+
+.puppy-login h1 {
+  font-size: 1.8rem;
+  letter-spacing: .07em;
+  background: linear-gradient(transparent 66%, var(--puppy-fill) 66% 92%, transparent 92%);
+}
+
+.puppy-login > div:nth-child(2) {
+  max-width: 23rem;
+  background: var(--surface);
+  border: 2px solid var(--ink);
+  border-radius: var(--radius-3xl);
+  box-shadow: 0 4px 0 var(--ink);
+  padding: clamp(1rem, 5vw, 1.5rem);
+}
+
+/* 页签像一条荧光笔划线。 */
+[data-theme="puppy"] .paper-tabs {
+  background: transparent;
+  font-size: .95rem;
+}
+
+[data-theme="puppy"] .paper-tabs .tab-indicator {
+  top: auto;
+  bottom: .45rem;
+  height: .6rem;
+  border: none;
+  background: var(--puppy-fill);
+  border-radius: 70% 6% 50% 10%;
+  box-shadow: none;
+  clip-path: polygon(19% 20%, 82% 0%, 81% 94%, 18% 100%);
+}
+
+[data-theme="puppy"] .paper-tabs [aria-pressed="true"] {
+  font-weight: 750;
+}
+
+[data-theme="puppy"] .paper-line.bg-surface {
+  border: 1.5px solid #c8b8a3;
+  border-radius: var(--radius-xl);
+  box-shadow: none;
+}
+
+[data-theme="puppy"] .paper-line:focus-within {
+  border-color: var(--ink);
+}
+
+[data-theme="puppy"] .paper-line input {
+  outline: none;
+}
+
+[data-theme="puppy"] select.paper-line {
+  appearance: none;
+  padding: 0 .8rem 0 2.05rem;
+  cursor: pointer;
+  color: var(--ink);
+  font-size: .82rem;
+}
+
+[data-theme="puppy"] .paper-chip {
+  border: 1px solid var(--line);
+  box-shadow: none;
+  font-size: .8rem;
+}
+
+[data-theme="puppy"] .paper-chip[aria-pressed="true"] {
+  border-color: var(--ink);
+  box-shadow: 0 1px 0 var(--ink);
+  font-weight: 650;
+}
+
+[data-theme="puppy"] .paper-row.bg-surface {
+  border: 1.5px solid #d3c2ad;
+  box-shadow: none;
+  padding: .85rem;
+}
+
+[data-theme="puppy"] a.paper-row:hover {
+  border-color: var(--puppy-border);
+}
+
+[data-theme="puppy"] .paper-row .font-medium.truncate {
+  font-weight: 650;
+}
+
+[data-theme="puppy"] .paper-row .text-right > div:first-child {
+  color: var(--ink);
+  font-weight: 750;
+  font-size: 1.03rem;
+}
+
+.puppy-icon {
+  border: 1.5px solid #38271e23;
+}
+
+[data-theme="puppy"] .asset-cover {
+  background-image:
+    linear-gradient(#ffffff45 50%, transparent 50%),
+    linear-gradient(90deg, #ffffff45 50%, transparent 50%);
+  background-size: 32px 32px;
+  border: 2px solid var(--ink);
+  box-shadow: 0 3px 0 var(--ink);
+}
+
+[data-theme="puppy"] .stats-section > h2 {
+  display: inline-block;
+  background: linear-gradient(transparent 60%, var(--puppy-fill) 60% 95%, transparent 95%);
+}
+
+[data-theme="puppy"] .stats-section > h2 + div:has(select) {
+  float: right;
+}
+
+[data-theme="puppy"] .stats-section .paper-row {
+  background: var(--bg);
+  border: none;
+}
+
+/* 两种导航都为右侧的添加按钮留出 76px。 */
+.puppy-nav-shade {
+  position: fixed;
+  inset: auto 0 0;
+  pointer-events: none;
+  z-index: 39;
+  height: calc(7rem + env(safe-area-inset-bottom));
+  background: linear-gradient(transparent, var(--bg) 84%);
+}
+
+.puppy-nav {
+  width: var(--puppy-dock);
+  margin-inline: auto;
+  padding-right: 76px;
+}
+
+.puppy-glass-nav {
+  width: calc(var(--puppy-dock) - 76px);
+}
+
+.puppy-nav > div {
+  width: 100%;
+  margin-bottom: 20px;
+  background: var(--surface);
+  border: 2px solid var(--ink);
+  box-shadow: 0 3px 0 var(--ink), 0 6px 20px #38271e1a;
+}
+
+.puppy-nav button,
+.puppy-glass-nav button {
+  flex: 1;
+  min-width: 0;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.puppy-nav .nav-blob {
+  background: var(--puppy-fill);
+}
+
+.puppy-nav button[aria-current="page"] {
+  color: var(--ink);
+}
+
+.puppy-add {
+  right: calc((100% - var(--puppy-dock)) / 2);
+  width: 3.9rem;
+  height: 3.9rem;
+}
+
+.puppy-add > svg:first-child {
+  width: 2.5rem;
+}
+
+@keyframes paw-step {
+  0%, 100% { opacity: .32; translate: 0 2px; }
+  50% { opacity: 1; translate: 0 -3px; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-motion="on"] .puppy-step {
+    animation: paw-step .9s ease-in-out infinite;
+  }
+  [data-motion="on"] .puppy-speech {
+    animation: stagger-fade-up .2s ease-out;
+  }
+}
+
+[data-theme="puppy"][data-motion="off"] *,
+[data-theme="puppy"][data-motion="off"] *::before {
+  transition-duration: 0s !important;
+  animation: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-theme="puppy"] *,
+  [data-theme="puppy"] *::before {
+    transition-duration: 0s !important;
+    animation: none !important;
+  }
+}

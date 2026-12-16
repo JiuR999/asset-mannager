@@ -61,7 +61,7 @@ export default function SlidingTabs<T extends string>({
       {!isPaperPro && pill && (
         <span
           aria-hidden
-          className={`puppy-plain pointer-events-none absolute bottom-1 top-1 rounded-lg bg-surface shadow-sm ${
+          className={`tab-indicator pointer-events-none absolute bottom-1 top-1 rounded-lg bg-surface shadow-sm ${
             animated ? 'transition-[transform,width] duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)]' : ''
           }`}
           style={{
@@ -80,12 +80,13 @@ export default function SlidingTabs<T extends string>({
               btnRefs.current[idx] = el
             }}
             type="button"
+            aria-pressed={active}
             onClick={() => onChange(opt.key)}
             className={`relative z-10 flex flex-1 items-center justify-center gap-1 rounded-lg py-1.5 transition-colors ${
               active ? (isPaperPro ? 'bg-surface font-medium shadow-sm' : 'font-medium text-ink') : 'text-ink-soft'
             }`}
           >
-            {isPuppy && active && <PuppyPawIcon className="size-3 text-accent" />}
+            {isPuppy && active && <PuppyPawIcon className="size-4 -rotate-12" />}
             <span>{opt.label}</span>
           </button>
         )

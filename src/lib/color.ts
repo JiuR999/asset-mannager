@@ -137,18 +137,19 @@ const EPAPER_PALETTE = [
   '#46535b',
 ]
 
-/** 线条小狗：马卡龙治愈色板 */
+export const PUPPY_ACCENT = '#ffca48'
+
 const PUPPY_PALETTE = [
-  '#ff8fab',
-  '#fbbf24',
-  '#fb923c',
-  '#6ee7b7',
-  '#c4b5fd',
-  '#f472b6',
-  '#fda4af',
-  '#93c5fd',
-  '#fcd34d',
-  '#a78bfa',
+  PUPPY_ACCENT,
+  '#f59484',
+  '#91b998',
+  '#8eb8db',
+  '#b29ccf',
+  '#e6a064',
+  '#d987ab',
+  '#76b5b3',
+  '#ac8873',
+  '#aac269',
 ]
 
 /** 由主色派生一组合谐的图表色板（普通/玻璃主题跟随自定义配色） */
@@ -170,7 +171,7 @@ export function chartPalette(theme: ThemeId, customAccent: string | null): strin
     const [h, s, l] = rgbToHsl(r, g, b)
     return spreadFromHue(h, s, l)
   }
-  if (theme === 'puppy') return PUPPY_PALETTE
+  if (theme === 'puppy') return customAccent ? [customAccent, ...PUPPY_PALETTE.slice(1)] : PUPPY_PALETTE
   if (theme === 'swiss') return SWISS_PALETTE
   if (theme === 'softmed') return SOFTMED_PALETTE
   if (theme === 'epaper' || theme === 'epaper-pro') return EPAPER_PALETTE

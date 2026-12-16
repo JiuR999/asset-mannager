@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { X } from 'lucide-react'
-import { iconComp } from '../lib/icons'
+import AssetIcon from './AssetIcon'
 import { useData } from '../store/data'
 import { toast } from '../store/toast'
 import type { Category } from '../types'
@@ -19,7 +19,6 @@ export default function CategoryEditor({ category, onClose, onSaved }: Props) {
   const [name, setName] = useState(category?.name ?? '')
   const [icon, setIcon] = useState(category?.icon ?? 'other')
   const [saving, setSaving] = useState(false)
-  const Icon = iconComp(icon)
 
   const submit = async () => {
     if (!name.trim()) return
@@ -49,7 +48,7 @@ export default function CategoryEditor({ category, onClose, onSaved }: Props) {
         <div className="mb-4 flex items-center justify-between">
           <div className="flex items-center gap-2">
             <span className="flex size-9 items-center justify-center rounded-xl bg-accent-soft text-accent-ink">
-              <Icon size={18} />
+              <AssetIcon name={icon} size={18} />
             </span>
             <h3 className="text-base font-semibold">{category ? '编辑分类' : '新建分类'}</h3>
           </div>

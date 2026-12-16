@@ -6,8 +6,10 @@ import { useTheme } from '../store/theme'
 import { useUi } from '../store/ui'
 import { toast } from '../store/toast'
 import { activeDays, dailyCost, fmtDaily, fmtMoney, todayStr } from '../lib/cost'
-import { categoryColor, iconComp } from '../lib/icons'
-import { PuppyBoneIcon, PuppyPawIcon, PuppyRetiredStamp } from '../components/PuppyMascot'
+import { categoryColor } from '../lib/icons'
+import AssetIcon from '../components/AssetIcon'
+import { PuppyBoneIcon, PuppyPawIcon } from '../components/PuppyMascot'
+import rest from '../assets/puppy/rest.webp'
 import Thumb from '../components/Thumb'
 import FloatingBack from '../components/FloatingBack'
 
@@ -25,7 +27,6 @@ export default function AssetDetail() {
   if (!asset) return <Navigate to="/" replace />
 
   const cat = db.categories.find((c) => c.id === asset.categoryId)
-  const Icon = iconComp(asset.icon ?? cat?.icon)
   const retired = !!asset.retiredAt
   const days = activeDays(asset)
 
@@ -64,13 +65,13 @@ export default function AssetDetail() {
       {asset.photo ? (
         <Thumb asset={asset} className="aspect-[4/3] w-full" iconSize={64} />
       ) : (
-        <div className={`flex aspect-[4/3] w-full items-center justify-center rounded-3xl ${categoryColor(asset.categoryId ?? '?')}`}>
-          <Icon size={72} />
+        <div className={`asset-cover flex aspect-[4/3] w-full items-center justify-center rounded-3xl ${categoryColor(asset.categoryId ?? '?', isPuppy)}`}>
+          <AssetIcon name={asset.icon ?? cat?.icon} size={72} />
         </div>
       )}
 
       <div className="mt-4 flex items-center gap-2">
-        <h1 className="text-xl font-bold">{asset.name}</h1>
+        <h1 className="min-w-0 wrap-anywhere text-xl font-bold">{asset.name}</h1>
         {retired && <span className="rounded-full bg-surface-2 px-2 py-0.5 text-[11px] text-ink-faint">已退役</span>}
         {cat && <span className="rounded-full bg-accent-soft px-2 py-0.5 text-[11px] text-accent-ink">{cat.name}</span>}
       </div>
@@ -95,7 +96,7 @@ export default function AssetDetail() {
             总价值 <span className="font-semibold text-ink">{fmtMoney(asset.price)}</span>，
             折合每天 <span className="font-semibold text-ink">{fmtDaily(dailyCost(asset))}</span>。
           </div>
-          {isPuppy && <PuppyRetiredStamp />}
+          {isPuppy && <img src={rest} alt="辛苦啦" className="w-24 shrink-0" />}
         </div>
       )}
 
@@ -158,7 +159,7 @@ export default function AssetDetail() {
 function Stat({ label, value, accent }: { label: string; value: string; accent?: boolean }) {
   return (
     <div className={`rounded-2xl p-3 ${accent ? 'bg-accent-soft' : 'bg-surface shadow-sm'}`}>
-      <div className={`text-lg font-bold ${accent ? 'text-accent-ink' : 'text-ink'}`}>{value}</div>
+      <div className={`break-all text-lg font-bold ${accent ? 'text-accent-ink' : 'text-ink'}`}>{value}</div>
       <div className="mt-0.5 text-[11px] text-ink-faint">{label}</div>
     </div>
   )

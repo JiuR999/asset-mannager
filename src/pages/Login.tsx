@@ -3,7 +3,7 @@ import { Citrus } from 'lucide-react'
 import { useAuth } from '../store/auth'
 import { useTheme } from '../store/theme'
 import { toast } from '../store/toast'
-import { PuppyButtonPeek, PuppyCoupleAvatar, PuppyPawIcon } from '../components/PuppyMascot'
+import { PuppyFriends, PuppyPawIcon } from '../components/PuppyMascot'
 
 const CLIENT_ID = import.meta.env.VITE_GITHUB_CLIENT_ID as string | undefined
 
@@ -36,11 +36,11 @@ export default function Login() {
   }
 
   return (
-    <div className="flex min-h-dvh flex-col items-center justify-center px-8">
+    <div className={`flex min-h-dvh flex-col items-center justify-center ${isPuppy ? 'puppy-login px-5 py-12' : 'px-8'}`}>
       <div className="mb-8 flex flex-col items-center">
         {isPuppy ? (
-          <div className="mb-4">
-            <PuppyCoupleAvatar />
+          <div className="mb-3 w-48">
+            <PuppyFriends welcome />
           </div>
         ) : (
           <div className="mb-4 flex size-20 items-center justify-center rounded-3xl bg-gradient-to-br from-hero-from to-hero-to text-white shadow-lg shadow-black/10">
@@ -53,7 +53,6 @@ export default function Login() {
 
       <div className="w-full max-w-xs space-y-4">
         <div className="relative">
-          {isPuppy && <PuppyButtonPeek className="mx-auto -mb-2" />}
           <button
             onClick={githubLogin}
             className="puppy-btn-shadow flex w-full items-center justify-center gap-2 rounded-xl bg-ink py-3 text-sm font-medium text-white active:scale-[0.98]"
