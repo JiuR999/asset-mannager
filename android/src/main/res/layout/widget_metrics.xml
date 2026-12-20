@@ -1,0 +1,20 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:gravity="center_vertical">
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:text="总金额" android:textSize="11sp" android:textStyle="bold" android:textColor="#604638"/>
+        <ImageView android:layout_width="0dp" android:layout_weight="1" android:layout_height="match_parent"
+            android:layout_marginStart="4dp" android:src="@drawable/widget_pups" android:scaleType="fitEnd"/>
+    </LinearLayout>
+    <TextView android:id="@+id/amount" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1"
+        android:textStyle="bold" android:textColor="#392821" android:gravity="center_vertical"
+        android:text="¥ ••••" android:maxLines="1" android:autoSizeTextType="uniform" android:autoSizeMinTextSize="10sp" android:autoSizeMaxTextSize="25sp" android:autoSizeStepGranularity="1sp"/>
+    <FrameLayout android:layout_width="match_parent" android:layout_height="22dp">
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:layout_gravity="center_vertical" android:background="@drawable/widget_chip"
+            android:paddingHorizontal="6dp" android:paddingVertical="1dp" android:textColor="#604128"
+            android:textSize="10sp" android:textStyle="bold" android:text="日均成本"/>
+    </FrameLayout>
+    <TextView android:id="@+id/detail" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1"
+        android:gravity="center_vertical" android:textColor="#196B5B" android:textStyle="bold"
+        android:text="¥ ••••" android:maxLines="1" android:autoSizeTextType="uniform" android:autoSizeMinTextSize="10sp" android:autoSizeMaxTextSize="20sp" android:autoSizeStepGranularity="1sp"/>
+</LinearLayout>

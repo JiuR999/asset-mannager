@@ -1,6 +1,7 @@
-import { lazy, Suspense, useEffect } from 'react'
+import { lazy, Suspense, useEffect, useLayoutEffect, useState } from 'react'
 import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router'
 import { LoaderCircle, RefreshCw } from 'lucide-react'
+import { applySystemBars } from './lib/systemBars'
 import { useAuth } from './store/auth'
 import { toSavedAccount, useAccounts } from './store/accounts'
 import { useData } from './store/data'
@@ -8,12 +9,14 @@ import { useTheme, type ThemeId } from './store/theme'
 import { deriveAccent, deriveGlassBg, PUPPY_ACCENT } from './lib/color'
 import { PAPER_TEXTURES } from './lib/paperBg'
 import { toast } from './store/toast'
+import { checkRemoteUpdate, consumeLocalVersionChange, registerUpdateWatcher, updateNotesFor, appVersion, type RemoteUpdateManifest } from './lib/update'
 import type { Identity } from './types'
 import Toasts from './components/Toasts'
 import ParticleBurst from './components/ParticleBurst'
 import { PuppyLoader } from './components/PuppyMascot'
 import BottomNav from './components/BottomNav'
 import AssetForm from './components/AssetForm'
+import UpdateDialog from './components/UpdateDialog'
 import Login from './pages/Login'
 import OAuthCallback from './pages/OAuthCallback'
 import Home from './pages/Home'
@@ -40,6 +43,8 @@ const ACCENT_VARS = ['--accent', '--accent-2', '--accent-soft', '--accent-ink', 
 const GLASS_BG_VARS = ['--glass-blob-1', '--glass-blob-2', '--glass-blob-3', '--glass-base-1', '--glass-base-2']
 
 export default function App() {
+  const [updateVersion, setUpdateVersion] = useState<string | null>(null)
+  const [remoteUpdate, setRemoteUpdate] = useState<RemoteUpdateManifest | null>(null)
   const theme = useTheme((s) => s.theme)
   const customAccent = useTheme((s) => s.customAccent)
   const paperBg = useTheme((s) => s.paperBg)
@@ -47,9 +52,30 @@ export default function App() {
   const motionEnhanced = useTheme((s) => s.motionEnhanced)
 
   useEffect(() => {
+    // 版本号写入本机后，APK/静态资源更新时可在无服务端接口的情况下提醒用户。
+    try {
+      const changed = consumeLocalVersionChange()
+      if (changed) setUpdateVersion(changed.current)
+    } catch {
+      // 隐私模式或禁用存储时跳过版本提示，不影响主应用。
+    }
+    checkRemoteUpdate().then((remote) => {
+      if (remote) {
+        setRemoteUpdate(remote)
+        setUpdateVersion(remote.version)
+      }
+    })
+    return registerUpdateWatcher((version) => {
+      setUpdateVersion(version)
+    })
+  }, [])
+  const font = useTheme((s) => s.font)
+
+  useLayoutEffect(() => {
     const root = document.documentElement
     root.dataset.theme = theme
     root.dataset.motion = motionEnhanced ? 'on' : 'off'
+    root.dataset.font = font
     root.style.setProperty('--radius-scale', String(radiusScale))
     const meta = document.querySelector('meta[name="theme-color"]')
 
@@ -92,13 +118,23 @@ export default function App() {
         root.style.setProperty('--bg', paperBg.hex)
       }
     }
-  }, [theme, customAccent, radiusScale, paperBg, motionEnhanced])
+    applySystemBars()
+  }, [theme, customAccent, radiusScale, paperBg, motionEnhanced, font])
 
   return (
     <BrowserRouter>
       <Root />
       <Toasts />
       <ParticleBurst />
+      {updateVersion && (
+        <UpdateDialog
+          version={updateVersion || appVersion()}
+          notes={remoteUpdate?.version === updateVersion && remoteUpdate.notes?.length ? remoteUpdate.notes : updateNotesFor(updateVersion)}
+          apkUrl={remoteUpdate?.version === updateVersion ? remoteUpdate.apkUrl : undefined}
+          onLater={() => setUpdateVersion(null)}
+          onRefresh={() => window.location.reload()}
+        />
+      )}
     </BrowserRouter>
   )
 }
@@ -106,6 +142,12 @@ export default function App() {
 function Root() {
   const identity = useAuth((s) => s.identity)
   const { pathname } = useLocation()
+
+  useLayoutEffect(() => {
+    if (document.documentElement.hasAttribute('data-immersive')) {
+      document.getElementById('root')?.scrollTo(0, 0)
+    }
+  }, [pathname])
 
   if (pathname === '/auth/callback') return <OAuthCallback />
   if (!identity) return <Login />
@@ -144,6 +186,7 @@ function Shell({ identity }: { identity: Identity }) {
         <button onClick={() => load(identity.name)} className="flex items-center gap-1.5 rounded-full bg-accent px-4 py-2 text-sm text-white">
           <RefreshCw size={14} /> 重试
         </button>
+        <button onClick={() => { useData.getState().reset(); useAuth.getState().logout() }}>返回登录</button>
       </div>
     )
   }

@@ -5,3 +5,11 @@ dist
 .env.*
 *.local
 .DS_Store
+android/.gradle/
+android/build/
+android/local.properties
+android/.idea/
+*.apk
+!public/downloads/*.apk
+.gradle-home/
+android/debug.keystore

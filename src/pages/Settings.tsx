@@ -1,13 +1,13 @@
 import { useEffect, useState } from 'react'
-import { Check, Copy, Download, LogOut, Palette, Plus, RefreshCw, ShieldCheck, Trash2, User, UserPlus } from 'lucide-react'
+import { Check, Copy, LogOut, Palette, Plus, RefreshCw, ShieldCheck, Trash2, User, UserPlus } from 'lucide-react'
 import { useAuth } from '../store/auth'
 import { useData } from '../store/data'
-import { useTheme, type ThemeId } from '../store/theme'
+import { useTheme, type ThemeId, type FontId } from '../store/theme'
 import { PAPER_SOLIDS, PAPER_TEXTURES } from '../lib/paperBg'
 import { toast } from '../store/toast'
 import { categoryColor } from '../lib/icons'
 import AssetIcon from '../components/AssetIcon'
-import { todayStr } from '../lib/cost'
+import DataTools from '../components/DataTools'
 import { PUPPY_ACCENT } from '../lib/color'
 import hug from '../assets/puppy/hug.webp'
 import FloatingBack from '../components/FloatingBack'
@@ -28,6 +28,23 @@ const THEMES: { id: ThemeId; label: string; desc: string; swatch: string }[] = [
 
 const PRESETS = ['#0ea5e9', '#06b6d4', '#2563eb', '#6366f1', '#8b5cf6', '#0d9488', '#059669', '#334155']
 const PUPPY_PRESETS = [PUPPY_ACCENT, '#f89987', '#ff7aa2', '#ffa95a', '#9bc9a0', '#8fc4f0', '#b6a2ec']
+
+const FONTS: { id: FontId; label: string; sample: string; css: string }[] = [
+  { id: 'system', label: '清爽系统', sample: '今日也要元气满满 ✨', css: 'ui-sans-serif, sans-serif' },
+  { id: 'cute-rounded', label: '圆润可爱', sample: '软乎乎的每一天 🐣', css: '"Arial Rounded MT Bold", "Nunito", sans-serif' },
+  { id: 'cute-hand', label: '俏皮手写', sample: '记下小小的快乐 ♡', css: '"Comic Sans MS", "Segoe Print", cursive' },
+  { id: 'cute-serif', label: '温柔楷体', sample: '慢慢写，也很好看', css: '"Kaiti SC", "STKaiti", serif' },
+  { id: 'zcool-kuaile', label: '站酷快乐体（内置）', sample: '今天也要元气满满 ✨', css: '"ZCOOL KuaiLe Local", sans-serif' },
+  { id: 'lxgw-wenkai', label: '霞鹜文楷（内置）', sample: '把日子过成小诗 ♡', css: '"LXGW WenKai Local", serif' },
+]
+
+const FONT_CANDIDATES = [
+  { id: 'zcool-kuaile', label: '站酷快乐体', mood: '圆润童趣', family: 'ZCOOL KuaiLe', sample: '今天也要开心呀！', source: 'Google Fonts · OFL-1.1' },
+  { id: 'zcool-huangyou', label: '站酷庆科黄油体', mood: '软萌醒目', family: 'ZCOOL QingKe HuangYou', sample: '软乎乎的小确幸', source: 'Google Fonts · OFL-1.1' },
+  { id: 'ma-shan-zheng', label: '马善政毛笔体', mood: '俏皮手写', family: 'Ma Shan Zheng', sample: '记下每一份快乐', source: 'Google Fonts · OFL-1.1' },
+  { id: 'long-cang', label: '龙藏体', mood: '轻盈手写', family: 'Long Cang', sample: '慢慢写，也很好看', source: 'Google Fonts · OFL-1.1' },
+  { id: 'lxgw-wenkai', label: '霞鹜文楷', mood: '温柔阅读', family: 'LXGW WenKai', sample: '把日子过成小诗', source: '开源字体 · OFL-1.1' },
+] as const
 
 function genCode(len = 6): string {
   const chars = 'abcdefghjkmnpqrstuvwxyz23456789'
@@ -61,6 +78,8 @@ export default function Settings() {
   const setRadiusScale = useTheme((s) => s.setRadiusScale)
   const motionEnhanced = useTheme((s) => s.motionEnhanced)
   const setMotionEnhanced = useTheme((s) => s.setMotionEnhanced)
+  const font = useTheme((s) => s.font)
+  const setFont = useTheme((s) => s.setFont)
 
   const [spaces, setSpaces] = useState<string[]>([])
   const [editing, setEditing] = useState<Category | null>(null)
@@ -71,6 +90,18 @@ export default function Settings() {
   const [newLabel, setNewLabel] = useState('')
   const [newCode, setNewCode] = useState(() => genCode())
   const [savingUser, setSavingUser] = useState(false)
+
+  useEffect(() => {
+    // 仅在设置页加载预览字体，避免用户确认前把字体文件打进应用。
+    const id = 'yandou-font-preview'
+    if (!document.getElementById(id)) {
+      const link = document.createElement('link')
+      link.id = id
+      link.rel = 'stylesheet'
+      link.href = 'https://fonts.googleapis.com/css2?family=Long+Cang&family=LXGW+WenKai&family=Ma+Shan+Zheng&family=ZCOOL+KuaiLe&family=ZCOOL+QingKe+HuangYou&display=swap'
+      document.head.appendChild(link)
+    }
+  }, [])
 
   const isOwner = identity.mode === 'owner'
   const defaultAccent = theme === 'normal' ? '#0ea5e9' : theme === 'puppy' ? PUPPY_ACCENT : '#6366f1'
@@ -91,16 +122,6 @@ export default function Settings() {
     if (s === space) return
     load(s)
     toast(`已切换到空间「${s}」`)
-  }
-
-  const exportJson = () => {
-    const blob = new Blob([JSON.stringify(db, null, 2)], { type: 'application/json' })
-    const url = URL.createObjectURL(blob)
-    const a = document.createElement('a')
-    a.href = url
-    a.download = `assets-${space}-${todayStr()}.json`
-    a.click()
-    URL.revokeObjectURL(url)
   }
 
   const copyText = (text: string) => {
@@ -402,6 +423,47 @@ export default function Settings() {
         )}
       </div>
 
+      {/* 字体选择 */}
+      <div className="mt-3 rounded-2xl bg-surface p-4 shadow-sm">
+        <div className="mb-1 flex items-center justify-between">
+          <h2 className="text-sm font-semibold">系统字体组合</h2>
+          <span className="text-[11px] text-ink-faint">无需下载 · 离线可用</span>
+        </div>
+        <p className="mb-3 text-xs text-ink-faint">这些组合使用设备已有字体，适合先快速体验</p>
+        <div className="grid grid-cols-2 gap-2">
+          {FONTS.map((f) => (
+            <button key={f.id} onClick={() => setFont(f.id)} aria-pressed={font === f.id}
+              className={`rounded-xl border p-2.5 text-left transition ${font === f.id ? 'border-accent bg-accent-soft' : 'border-line bg-surface'}`}>
+              <p className="text-xs font-medium text-ink-soft">{f.label}</p>
+              <p className="mt-1 truncate text-base text-ink" style={{ fontFamily: f.css }}>{f.sample}</p>
+            </button>
+          ))}
+        </div>
+
+        <div className="mt-4 border-t border-line pt-4">
+          <div className="mb-1 flex items-center justify-between">
+            <h3 className="text-sm font-semibold">热门中文字体预览</h3>
+            <span className="text-[11px] text-ink-faint">联网预览 · 暂不打包</span>
+          </div>
+          <p className="mb-3 text-xs leading-relaxed text-ink-faint">先看看真实字形效果。你选定后，我会下载字体文件、加入项目并重新打包 APK。</p>
+          <div className="space-y-2">
+            {FONT_CANDIDATES.map((font) => (
+              <div key={font.id} className="rounded-xl border border-line bg-surface-2/50 p-3">
+                <div className="flex items-center justify-between gap-3">
+                  <div>
+                    <p className="text-xs font-semibold text-ink-soft">{font.label}</p>
+                    <p className="text-[11px] text-ink-faint">{font.mood} · {font.source}</p>
+                  </div>
+                  <span className="rounded-full bg-accent-soft px-2 py-1 text-[10px] text-accent-ink">候选</span>
+                </div>
+                <p className="mt-2 text-2xl leading-tight text-ink" style={{ fontFamily: `'${font.family}', sans-serif` }}>{font.sample}</p>
+                <p className="mt-1 text-sm text-ink-soft" style={{ fontFamily: `'${font.family}', sans-serif` }}>彦豆小库 · 记录每一件喜欢的小物</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+
       {/* 访客管理（仅主人） */}
       {isOwner && (
         <div className="mt-3 rounded-2xl bg-surface p-4 shadow-sm">
@@ -525,16 +587,7 @@ export default function Settings() {
         </div>
       </div>
 
-      {/* 数据 */}
-      <div className="mt-3 space-y-2.5 rounded-2xl bg-surface p-4 shadow-sm">
-        <h2 className="text-sm font-semibold">数据</h2>
-        <button onClick={exportJson} className="flex items-center gap-2 text-sm text-ink-soft">
-          <Download size={16} className="text-ink-faint" /> 导出 JSON 备份
-        </button>
-        <p className="text-[11px] leading-relaxed text-ink-faint">
-          所有数据实时保存在 GitHub 私有仓库中，删除 App 也不会丢失；导出仅作额外备份。
-        </p>
-      </div>
+      <DataTools />
 
       {/* 退出 */}
       <button

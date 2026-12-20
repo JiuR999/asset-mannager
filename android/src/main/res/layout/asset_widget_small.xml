@@ -1,0 +1,5 @@
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent" android:layout_height="match_parent"
+    android:id="@+id/card" android:background="@drawable/widget_background"
+    android:paddingHorizontal="13dp" android:paddingVertical="9dp">
+    <include layout="@layout/widget_metrics"/>
+</FrameLayout>

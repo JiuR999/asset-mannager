@@ -227,13 +227,14 @@ export default function Home() {
 }
 
 function SyncBadge({ sync, onRetry, isPuppy }: { sync: string; onRetry: () => void; isPuppy: boolean }) {
-  if (sync === 'error') {
+  const pending = useData(s => s.pending)
+  if (['offline', 'error', 'conflict'].includes(sync)) {
     return (
       <button
         onClick={onRetry}
         className="flex items-center gap-1 rounded-full bg-danger-soft px-2.5 py-1 text-xs text-danger"
       >
-        <CloudOff size={13} /> 同步失败·重试
+        <CloudOff size={13} /> {sync === 'conflict' ? '冲突·选择版本' : sync === 'offline' ? (pending ? '离线·待同步' : '离线缓存') : '同步失败·重试'}
       </button>
     )
   }

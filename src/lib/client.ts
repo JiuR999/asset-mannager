@@ -19,6 +19,7 @@ export async function api<T = unknown>(
 
   const res = await fetch(path, {
     method: opts.method ?? (opts.json != null ? 'POST' : 'GET'),
+    signal: AbortSignal.timeout(30000),
     headers,
     body: opts.json != null ? JSON.stringify(opts.json) : undefined,
   })

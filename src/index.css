@@ -1,6 +1,22 @@
 @import "tailwindcss";
 @import "./puppy.css";
 
+@font-face {
+  font-family: "ZCOOL KuaiLe Local";
+  src: url('/fonts/zcool-kuaile.woff2') format('woff2');
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "LXGW WenKai Local";
+  src: url('/fonts/lxgw-wenkai.ttf') format('truetype');
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+
 @theme {
   --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto,
     "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
@@ -46,6 +62,23 @@
   --radius-base-xl: 0.75rem;
   --radius-base-2xl: 1rem;
   --radius-base-3xl: 1.5rem;
+}
+
+/* 字体选择均使用系统字体，离线可用。 */
+[data-font="cute-rounded"] {
+  --font-sans: "Arial Rounded MT Bold", "Nunito", "PingFang SC", sans-serif;
+}
+[data-font="cute-hand"] {
+  --font-sans: "Comic Sans MS", "Segoe Print", "KaiTi", cursive;
+}
+[data-font="cute-serif"] {
+  --font-sans: "Kaiti SC", "STKaiti", "FZKai-Z03", serif;
+}
+[data-font="zcool-kuaile"] {
+  --font-sans: "ZCOOL KuaiLe Local", sans-serif;
+}
+[data-font="lxgw-wenkai"] {
+  --font-sans: "LXGW WenKai Local", serif;
 }
 
 /* 玻璃拟态 */
@@ -216,8 +249,17 @@ html {
 body {
   background-color: var(--bg);
   color: var(--ink);
+  font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
   overscroll-behavior-y: none;
+}
+
+/* 所有原生控件继承已选择的字体，确保字体切换覆盖表单和按钮。 */
+button,
+input,
+select,
+textarea {
+  font-family: inherit;
 }
 
 @layer base {
@@ -296,6 +338,30 @@ body {
 [data-theme="epaper-pro"] body {
   background-image: var(--paper-bg-image, none);
   background-repeat: repeat;
+  background-attachment: fixed;
+  /* 叠加非常轻的纸纤维与暖光，让纯色纸也保留材质感。纹理图片仍由 --paper-bg-image 提供。 */
+  background-color: var(--bg);
+  background-blend-mode: multiply;
+}
+
+/* 电子纸 Pro：阅读优先的字面与墨线细节 */
+[data-theme="epaper-pro"] h1,
+[data-theme="epaper-pro"] h2,
+[data-theme="epaper-pro"] h3 {
+  font-family: ui-serif, "STKaiti", "KaiTi", "Noto Serif CJK SC", serif;
+  letter-spacing: 0.01em;
+}
+
+[data-theme="epaper-pro"] ::selection {
+  color: var(--ink);
+  background: color-mix(in srgb, var(--accent) 22%, transparent);
+}
+
+[data-theme="epaper-pro"] input:focus,
+[data-theme="epaper-pro"] textarea:focus,
+[data-theme="epaper-pro"] select:focus {
+  outline: 2px solid color-mix(in srgb, var(--accent) 45%, transparent);
+  outline-offset: 2px;
 }
 
 /* 电子纸 Pro：其余面板轻纸片化（去阴影，细纸边，微透底） */
@@ -374,6 +440,13 @@ body {
   background: color-mix(in srgb, var(--accent-soft) 45%, transparent);
   transform: none;
   box-shadow: none;
+}
+
+/* 纸上条目在触屏上保持清晰的按压反馈，不依赖阴影。 */
+[data-theme="epaper-pro"] .paper-row:focus-within {
+  background: color-mix(in srgb, var(--accent-soft) 35%, transparent);
+  outline: 1px solid color-mix(in srgb, var(--accent) 35%, transparent);
+  outline-offset: -1px;
 }
 
 [data-theme="epaper-pro"] .paper-row:active {
@@ -463,3 +536,63 @@ body {
 @utility pt-safe {
   padding-top: env(safe-area-inset-top);
 }
+/* Keep the three tabs and add button in one centered row, including WebGL mode. */
+.asset-dock {
+  --dock-width: min(calc(100% - 2rem), 25rem);
+  --add-size: 3.5rem;
+  --dock-reserve: calc(var(--add-size) + 1rem);
+}
+
+.dock-nav {
+  width: var(--dock-width);
+  margin-inline: auto;
+  padding-right: var(--dock-reserve);
+}
+
+.dock-glass {
+  width: calc(var(--dock-width) - var(--dock-reserve));
+}
+
+.dock-glass button {
+  flex: 1;
+  min-width: 0;
+  padding-inline: 0 !important; /* Override the library's inline 20px on small screens. */
+  white-space: nowrap;
+}
+
+.dock-add {
+  right: calc((100% - var(--dock-width)) / 2);
+  width: var(--add-size);
+  height: var(--add-size);
+}
+
+/* The theme paints the whole window. Keep the scrolling area below Android's cutout. */
+html[data-immersive] body { min-height: 100dvh; overflow: hidden; }
+html[data-immersive] #root {
+  position: fixed;
+  inset: var(--status-height) 0 0;
+  overflow-y: auto;
+  overscroll-behavior-y: none;
+}
+html[data-immersive] .min-h-dvh { min-height: calc(100dvh - var(--status-height)); }
+html[data-immersive] .pt-safe { padding-top: 0; }
+html[data-immersive] .fixed.inset-0.z-50 { padding-top: var(--status-height); }
+html[data-immersive] .fixed.inset-0.z-50 > div { max-height: calc(100dvh - var(--status-height)); }
+
+.widget-sample {
+  container-type: inline-size;
+  display: flex;
+  width: 148px;
+  height: 148px;
+  gap: 10px;
+  padding: 9px 13px;
+  border-radius: 23px;
+  border: 1px solid #fffdf6;
+  color: #493329;
+  background: linear-gradient(135deg, #fffcf0, #ffecc8);
+  box-shadow: 0 5px 12px #60412815;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.25;
+}
+.widget-sample.wide { width: min(100%, 336px); }
+.widget-sample strong { white-space: nowrap; letter-spacing: -.03em; }

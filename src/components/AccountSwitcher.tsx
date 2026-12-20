@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { ArrowLeft, Camera, LoaderCircle, Trash2, UserPlus, X } from 'lucide-react'
 import { api } from '../lib/client'
-import { blobToBase64, compressAvatar, imageFileName } from '../lib/image'
+import { compressAvatar } from '../lib/image'
 import { useAuth } from '../store/auth'
 import { useAccounts } from '../store/accounts'
 import { useData } from '../store/data'
@@ -68,27 +68,12 @@ export default function AccountSwitcher({ onClose }: { onClose: () => void }) {
     }
   }
 
-  const deleteOldAvatar = (path: string) => {
-    api(
-      `/api/image?user=${encodeURIComponent(identity.name)}&name=${encodeURIComponent(path.replace(/^images\//, ''))}`,
-      { method: 'DELETE', json: {} },
-    ).catch(() => {})
-  }
-
   const pickAvatar = async (file: File | undefined) => {
     if (!file) return
     setUploading(true)
     try {
       const blob = await compressAvatar(file)
-      const fileName = await imageFileName(blob)
-      const content = await blobToBase64(blob)
-      const res = await api<{ path: string }>(`/api/image?user=${encodeURIComponent(identity.name)}`, {
-        method: 'POST',
-        json: { name: fileName, content },
-      })
-      const old = current?.avatar
-      await saveProfile(res.path)
-      if (old && old !== res.path) deleteOldAvatar(old)
+      await saveProfile(blob)
       toast('头像已更新')
     } catch (e) {
       toast(e instanceof Error ? e.message : '头像上传失败', 'error')
@@ -103,7 +88,6 @@ export default function AccountSwitcher({ onClose }: { onClose: () => void }) {
     setUploading(true)
     try {
       await saveProfile(null)
-      deleteOldAvatar(old)
       toast('已移除头像')
     } catch (e) {
       toast(e instanceof Error ? e.message : '移除失败', 'error')

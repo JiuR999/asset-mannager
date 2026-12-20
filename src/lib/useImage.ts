@@ -1,40 +1,30 @@
 import { useEffect, useState } from 'react'
 import { useAuth } from '../store/auth'
-import { imageUrl } from './client'
-
-/** 私有仓库图片需要带 token 获取，这里取回后缓存为 objectURL */
-const cache = new Map<string, string>()
+import { picture } from './offline'
 
 export function useImageUrl(path: string | null | undefined, space: string): string | null {
-  const [url, setUrl] = useState<string | null>(() => (path ? cache.get(path) ?? null : null))
-
+  const identity = useAuth(s => s.identity)
+  const [url, setUrl] = useState<string | null>(null)
   useEffect(() => {
-    if (!path) {
-      setUrl(null)
-      return
-    }
-    const hit = cache.get(path)
-    if (hit) {
-      setUrl(hit)
-      return
-    }
+    setUrl(null)
+    if (!path || !identity) return
     let alive = true
-    const token = useAuth.getState().identity?.token
-    fetch(imageUrl(path, space), {
-      headers: token ? { authorization: `Bearer ${token}` } : undefined,
-    })
-      .then((r) => (r.ok ? r.blob() : null))
-      .then((b) => {
-        if (!b || !alive) return
-        const u = URL.createObjectURL(b)
-        cache.set(path, u)
-        setUrl(u)
-      })
-      .catch(() => {})
+    let objectUrl: string | undefined
+    const load = () => {
+      if (objectUrl) return
+      picture(space, path, identity).then(blob => {
+        if (!alive || objectUrl) return
+        objectUrl = URL.createObjectURL(blob)
+        setUrl(objectUrl)
+      }).catch(() => {})
+    }
+    load()
+    window.addEventListener('online', load)
     return () => {
       alive = false
+      window.removeEventListener('online', load)
+      if (objectUrl) URL.revokeObjectURL(objectUrl)
     }
-  }, [path, space])
-
+  }, [identity, path, space])
   return url
 }

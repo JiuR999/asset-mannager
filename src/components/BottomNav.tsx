@@ -34,7 +34,7 @@ export default function BottomNav() {
   const hidden = pathname.startsWith('/asset/') || pathname === '/settings'
 
   return (
-    <div style={{ display: hidden ? 'none' : 'contents' }}>
+    <div className="asset-dock" style={{ display: hidden ? 'none' : 'contents' }}>
       {isPuppy && <div className="puppy-nav-shade" aria-hidden />}
       {navStyle === 'webgl' ? (
         <WebGLErrorBoundary fallback={<CssNav navigate={navigate} activeIndex={activeIndex} isPuppy={isPuppy} />}>
@@ -50,7 +50,7 @@ export default function BottomNav() {
           navigate('/')
         }}
         aria-label="添加资产"
-        className={`group puppy-btn-shadow fixed bottom-[calc(env(safe-area-inset-bottom)+1.25rem)] right-4 z-40 flex size-14 items-center justify-center rounded-full bg-gradient-to-br from-hero-from to-hero-to text-white shadow-lg shadow-black/20 transition hover:scale-105 active:scale-95 ${
+        className={`group puppy-btn-shadow fixed bottom-[calc(env(safe-area-inset-bottom)+1.25rem)] dock-add z-40 flex items-center justify-center rounded-full bg-gradient-to-br from-hero-from to-hero-to text-white shadow-lg shadow-black/20 transition hover:scale-105 active:scale-95 ${
           isPuppy ? 'puppy-add' : ''
         }`}
       >
@@ -101,7 +101,7 @@ function WebGLNav({
 
   return (
     <LiquidGlassNav
-      className={isPuppy ? 'puppy-glass-nav' : undefined}
+      className="dock-glass"
       items={items}
       activeItem={activeTo}
       onItemChange={(id) => navigate(id)}
@@ -110,7 +110,7 @@ function WebGLNav({
       style={{
         zIndex: 40,
         bottom: 'calc(20px + env(safe-area-inset-bottom))',
-        transform: isPuppy ? 'translateX(calc(-50% - 38px))' : 'translateX(-50%)',
+        transform: 'translateX(calc(-50% - var(--dock-reserve) / 2))',
         background: 'color-mix(in srgb, var(--surface) 65%, transparent)',
         boxShadow:
           '0 8px 32px rgba(15, 23, 42, 0.12), inset 0 0 0 1px color-mix(in srgb, var(--line) 85%, transparent)',
@@ -120,7 +120,7 @@ function WebGLNav({
 }
 
 const PILL =
-  'relative pointer-events-auto touch-pan-y mb-4 flex items-center gap-1 rounded-full border border-line bg-surface/80 p-1.5 shadow-xl shadow-black/10 backdrop-blur-xl'
+  'relative pointer-events-auto touch-pan-y mb-5 flex w-full items-center gap-1 rounded-full border border-line bg-surface/80 p-1.5 shadow-xl shadow-black/10 backdrop-blur-xl'
 
 function CssNav({
   navigate,
@@ -219,7 +219,7 @@ function CssNav({
   const stretch = geom && dragging ? 1 + Math.min(Math.abs(drag) / geom.step, 1) * 0.4 : 1
 
   return (
-    <nav className={`pb-safe pointer-events-none fixed inset-x-0 bottom-0 z-40 flex justify-center ${isPuppy ? 'puppy-nav' : ''}`}>
+    <nav className={`dock-nav pb-safe pointer-events-none fixed inset-x-0 bottom-0 z-40 flex justify-center ${isPuppy ? 'puppy-nav' : ''}`}>
       <div
         ref={parentRef}
         className={`${PILL} ${dragging ? 'select-none' : ''}`}
@@ -256,7 +256,7 @@ function CssNav({
               if (didDragRef.current) return
               navigate(t.to)
             }}
-            className={`relative flex min-w-[4.25rem] flex-col items-center gap-0.5 rounded-full px-3 py-1.5 text-[11px] transition-colors ${
+            className={`relative flex min-w-0 flex-1 flex-col items-center gap-0.5 rounded-full px-3 py-1.5 text-[11px] transition-colors ${
               active ? 'text-accent-ink' : 'text-ink-faint'
             }`}
           >
