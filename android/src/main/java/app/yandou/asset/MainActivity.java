@@ -51,6 +51,7 @@ public class MainActivity extends Activity {
     private ValueCallback<Uri[]> upload;
     private Uri photo;
     private StringBuilder backup;
+    private boolean retriedPage;
 
     private static boolean local(Uri u) {
         return "https".equals(u.getScheme()) && "asset-maner.netlify.app".equals(u.getAuthority());
@@ -93,6 +94,26 @@ public class MainActivity extends Activity {
                 immersive = false;
                 viewport.requestApplyInsets();
                 if (!local(Uri.parse(url))) setBarColors(Color.WHITE);
+            }
+
+            @Override public void onReceivedError(WebView view, WebResourceRequest request, WebResourceError error) {
+                if (request.isForMainFrame() && !retriedPage) {
+                    retriedPage = true;
+                    view.postDelayed(() -> view.loadUrl(SITE + "/?retry=1"), 250);
+                }
+            }
+
+            @Override public void onPageFinished(WebView view, String url) {
+                retriedPage = false;
+            }
+
+            @Override public boolean onRenderProcessGone(WebView view, RenderProcessGoneDetail detail) {
+                view.destroy();
+                web = new WebView(MainActivity.this);
+                viewport.removeAllViews();
+                viewport.addView(web);
+                web.loadUrl(SITE + "/?app=android&retry=render");
+                return true;
             }
 
             @Override public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest r) {
@@ -202,7 +223,8 @@ public class MainActivity extends Activity {
                 message("无法下载更新 APK");
             }
         });
-        web.loadUrl(SITE + "/");
+        web.setBackgroundColor(Color.WHITE);
+        web.loadUrl(SITE + "/?app=android");
     }
 
     @Override protected void onActivityResult(int request, int status, Intent data) {

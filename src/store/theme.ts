@@ -17,7 +17,7 @@ export type ThemeId =
 export type NavStyle = 'css' | 'webgl'
 
 /** 本机可用的字体组合，避免依赖远程字体服务。 */
-export type FontId = 'system' | 'cute-rounded' | 'cute-hand' | 'cute-serif' | 'zcool-kuaile' | 'lxgw-wenkai'
+export type FontId = 'zcool-kuaile' | 'zcool-huangyou' | 'ma-shan-zheng' | 'long-cang' | 'lxgw-wenkai'
 
 interface ThemeState {
   theme: ThemeId
@@ -49,7 +49,7 @@ export const useTheme = create<ThemeState>()(
       navStyle: 'css',
       radiusScale: 1,
       motionEnhanced: true,
-      font: 'system',
+      font: 'zcool-kuaile',
       setTheme: (theme) => set({ theme, radiusScale: 1 }),
       setCustomAccent: (customAccent) => set({ customAccent }),
       setPaperBg: (paperBg) => set({ paperBg }),
