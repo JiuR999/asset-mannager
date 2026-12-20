@@ -43,7 +43,7 @@ interface ThemeState {
 export const useTheme = create<ThemeState>()(
   persist(
     (set) => ({
-      theme: 'normal',
+      theme: 'puppy',
       customAccent: null,
       paperBg: null,
       navStyle: 'css',
