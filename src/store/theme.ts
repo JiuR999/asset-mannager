@@ -17,7 +17,7 @@ export type ThemeId =
 export type NavStyle = 'css' | 'webgl'
 
 /** 本机可用的字体组合，避免依赖远程字体服务。 */
-export type FontId = 'system' | 'zcool-kuaile' | 'zcool-huangyou' | 'ma-shan-zheng' | 'long-cang' | 'lxgw-wenkai'
+export type FontId = 'system' | 'zcool-kuaile' | 'long-cang' | 'lxgw-wenkai'
 
 interface ThemeState {
   theme: ThemeId

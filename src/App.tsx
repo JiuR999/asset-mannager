@@ -52,21 +52,21 @@ export default function App() {
   const motionEnhanced = useTheme((s) => s.motionEnhanced)
 
   useEffect(() => {
-    // 版本号写入本机后，APK/静态资源更新时可在无服务端接口的情况下提醒用户。
+    // 只由远端清单触发更新弹窗。本地版本记录只用于记忆版本，避免旧 APK 先弹出 0.1.0 再弹远端最新版。
     try {
-      const changed = consumeLocalVersionChange()
-      if (changed) setUpdateVersion(changed.current)
+      consumeLocalVersionChange()
     } catch {
       // 隐私模式或禁用存储时跳过版本提示，不影响主应用。
     }
-    checkRemoteUpdate().then((remote) => {
+    const showRemoteUpdate = (remote: RemoteUpdateManifest | null) => {
       if (remote) {
         setRemoteUpdate(remote)
         setUpdateVersion(remote.version)
       }
-    })
-    return registerUpdateWatcher((version) => {
-      setUpdateVersion(version)
+    }
+    checkRemoteUpdate().then(showRemoteUpdate)
+    return registerUpdateWatcher(() => {
+      checkRemoteUpdate().then(showRemoteUpdate)
     })
   }, [])
   const font = useTheme((s) => s.font)

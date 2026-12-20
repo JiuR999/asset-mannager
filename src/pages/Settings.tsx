@@ -32,8 +32,6 @@ const PUPPY_PRESETS = [PUPPY_ACCENT, '#f89987', '#ff7aa2', '#ffa95a', '#9bc9a0',
 const FONTS: { id: FontId; label: string; sample: string; css: string }[] = [
   { id: 'system', label: '默认（跟随手机）', sample: '使用手机系统字体', css: 'ui-sans-serif, system-ui, sans-serif' },
   { id: 'zcool-kuaile', label: '站酷快乐体', sample: '今天也要元气满满 ✨', css: '"ZCOOL KuaiLe Local", sans-serif' },
-  { id: 'zcool-huangyou', label: '站酷庆科黄油体', sample: '软乎乎的小确幸', css: '"ZCOOL QingKe HuangYou Local", sans-serif' },
-  { id: 'ma-shan-zheng', label: '马善政毛笔体', sample: '记下每一份快乐', css: '"Ma Shan Zheng Local", cursive' },
   { id: 'long-cang', label: '龙藏体', sample: '慢慢写，也很好看', css: '"Long Cang Local", cursive' },
   { id: 'lxgw-wenkai', label: '霞鹜文楷', sample: '把日子过成小诗 ♡', css: '"LXGW WenKai Local", serif' },
 ]

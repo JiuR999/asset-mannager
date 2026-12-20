@@ -8,8 +8,6 @@
   font-weight: 400;
   font-display: swap;
 }
-@font-face { font-family: "ZCOOL QingKe HuangYou Local"; src: url('/fonts/zcool-huangyou.ttf') format('truetype'); font-display: swap; }
-@font-face { font-family: "Ma Shan Zheng Local"; src: url('/fonts/ma-shan-zheng.ttf') format('truetype'); font-display: swap; }
 @font-face { font-family: "Long Cang Local"; src: url('/fonts/long-cang.ttf') format('truetype'); font-display: swap; }
 
 @font-face {
@@ -86,8 +84,6 @@
 [data-font="lxgw-wenkai"] {
   --font-sans: "LXGW WenKai Local", serif;
 }
-[data-font="zcool-huangyou"] { --font-sans: "ZCOOL QingKe HuangYou Local", sans-serif; }
-[data-font="ma-shan-zheng"] { --font-sans: "Ma Shan Zheng Local", cursive; }
 [data-font="long-cang"] { --font-sans: "Long Cang Local", cursive; }
 
 /* 玻璃拟态 */
