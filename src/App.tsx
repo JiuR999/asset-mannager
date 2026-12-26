@@ -14,6 +14,7 @@ import type { Identity } from './types'
 import Toasts from './components/Toasts'
 import ParticleBurst from './components/ParticleBurst'
 import { PuppyLoader } from './components/PuppyMascot'
+import { Animal } from './components/Postcard'
 import BottomNav from './components/BottomNav'
 import AssetForm from './components/AssetForm'
 import UpdateDialog from './components/UpdateDialog'
@@ -35,6 +36,7 @@ const THEME_META: Record<ThemeId, string> = {
   epaper: '#fdfbf7',
   'epaper-pro': '#faf7ef',
   puppy: PUPPY_ACCENT,
+  post: '#fffef4',
 }
 
 const ACCENT_VARS = ['--accent', '--accent-2', '--accent-soft', '--accent-ink', '--hero-from', '--hero-to']
@@ -174,7 +176,8 @@ function Shell({ identity }: { identity: Identity }) {
   if (status === 'idle' || status === 'loading') {
     return (
       <div className="flex min-h-dvh items-center justify-center text-accent">
-        {theme === 'puppy' ? <PuppyLoader /> : <LoaderCircle size={30} className="animate-spin" />}
+        {theme === 'post' ? <Animal index={3} className="w-24" /> :
+          theme === 'puppy' ? <PuppyLoader /> : <LoaderCircle size={30} className="animate-spin" />}
       </div>
     )
   }

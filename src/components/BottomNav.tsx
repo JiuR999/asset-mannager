@@ -2,6 +2,7 @@ import { Component, useLayoutEffect, useMemo, useRef, useState, type ReactNode }
 import { useLocation, useNavigate } from 'react-router'
 import { ChartPie, House, Plus, Settings, type LucideIcon } from 'lucide-react'
 import { LiquidGlassNav } from 'webgl-liquid-glass'
+import { Animal } from './Postcard'
 import { useUi } from '../store/ui'
 import { useTheme } from '../store/theme'
 import {
@@ -36,6 +37,7 @@ export default function BottomNav() {
   return (
     <div className="asset-dock" style={{ display: hidden ? 'none' : 'contents' }}>
       {isPuppy && <div className="puppy-nav-shade" aria-hidden />}
+      {theme === 'post' && <div className="post-nav-shade" aria-hidden />}
       {navStyle === 'webgl' ? (
         <WebGLErrorBoundary fallback={<CssNav navigate={navigate} activeIndex={activeIndex} isPuppy={isPuppy} />}>
           <WebGLNav navigate={navigate} activeTo={activeTo} isPuppy={isPuppy} />
@@ -74,10 +76,16 @@ class WebGLErrorBoundary extends Component<{ fallback: ReactNode; children: Reac
 }
 
 function renderTabIcon(to: string, Fallback: LucideIcon, active: boolean, isPuppy: boolean) {
-  if (!isPuppy) return <Fallback size={20} strokeWidth={active ? 2.4 : 2} />
+  if (!isPuppy) return <NavIcon to={to} icon={Fallback} active={active} />
   if (to === '/') return <PuppyNavHome active={active} />
   if (to === '/stats') return <PuppyNavStats active={active} />
   return <PuppyNavSettings active={active} />
+}
+
+function NavIcon({ to, icon: Icon, active }: { to: string; icon: LucideIcon; active: boolean }) {
+  const post = useTheme(s => s.theme === 'post')
+  if (!post) return <Icon size={20} strokeWidth={active ? 2.4 : 2} />
+  return <Animal index={to === '/' ? 0 : to === '/stats' ? 1 : 2} className="size-8" />
 }
 
 function WebGLNav({

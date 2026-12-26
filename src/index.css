@@ -1,5 +1,6 @@
 @import "tailwindcss";
 @import "./puppy.css";
+@import "./post.css";
 
 @font-face {
   font-family: "ZCOOL KuaiLe Local";

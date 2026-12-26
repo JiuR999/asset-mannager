@@ -4,12 +4,14 @@ import { useAuth } from '../store/auth'
 import { useTheme } from '../store/theme'
 import { toast } from '../store/toast'
 import { PuppyFriends, PuppyPawIcon } from '../components/PuppyMascot'
+import { Animal } from '../components/Postcard'
 
 const CLIENT_ID = import.meta.env.VITE_GITHUB_CLIENT_ID as string | undefined
 
 export default function Login() {
   const setIdentity = useAuth((s) => s.setIdentity)
-  const isPuppy = useTheme((s) => s.theme) === 'puppy'
+  const theme = useTheme((s) => s.theme)
+  const isPuppy = theme === 'puppy'
   const [visitorName, setVisitorName] = useState('')
   const [code, setCode] = useState('')
   const [busy, setBusy] = useState(false)
@@ -38,7 +40,9 @@ export default function Login() {
   return (
     <div className={`flex min-h-dvh flex-col items-center justify-center ${isPuppy ? 'puppy-login px-5 py-12' : 'px-8'}`}>
       <div className="mb-8 flex flex-col items-center">
-        {isPuppy ? (
+        {theme === 'post' ? (
+          <Animal index={3} className="mb-3 w-40" />
+        ) : isPuppy ? (
           <div className="mb-3 w-48">
             <PuppyFriends welcome />
           </div>

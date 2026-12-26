@@ -2,6 +2,7 @@ package app.yandou.asset;
 
 import android.app.Activity;
 import android.content.*;
+import android.content.res.AssetManager;
 import android.net.Uri;
 import android.os.Bundle;
 import android.os.Build;
@@ -57,11 +58,52 @@ public class MainActivity extends Activity {
         return "https".equals(u.getScheme()) && "asset-maner.netlify.app".equals(u.getAuthority());
     }
 
+    // 老版本注册的 Service Worker 在升级后的首次启动仍可能接管请求。
+    // 两条请求路径必须使用同一份 APK 资源，且全局回调不能持有 Activity。
+    private static final class BundledAssets extends ServiceWorkerClient {
+        private final AssetManager assets;
+
+        BundledAssets(AssetManager assets) {
+            this.assets = assets;
+        }
+
+        @Override public WebResourceResponse shouldInterceptRequest(WebResourceRequest request) {
+            Uri uri = request.getUrl();
+            if (!local(uri) || !"GET".equals(request.getMethod())) return null;
+            String path = uri.getPath();
+            if (path == null || path.isEmpty() || path.contains("..") || path.startsWith("/api/")
+                    || path.equals("/update.json") || path.startsWith("/downloads/")) return null;
+
+            // Worker 发起的导航请求不一定带有 isForMainFrame 标记。
+            boolean page = request.isForMainFrame() || path.equals("/") || path.equals("/stats")
+                || path.equals("/settings") || path.equals("/auth/callback") || path.startsWith("/asset/");
+            String name = page ? "index.html" : path.substring(1);
+            String ext = name.substring(name.lastIndexOf('.') + 1);
+            String mime = MimeTypeMap.getSingleton().getMimeTypeFromExtension(ext);
+            switch (ext) {
+                case "js": mime = "application/javascript"; break;
+                case "css": mime = "text/css"; break;
+                case "webp": mime = "image/webp"; break;
+                case "ttf": mime = "font/ttf"; break;
+                case "webmanifest": mime = "application/manifest+json"; break;
+            }
+            String encoding = "js".equals(ext) || (mime != null && mime.startsWith("text/")) ? "UTF-8" : null;
+            try {
+                return new WebResourceResponse(mime, encoding, assets.open(name));
+            } catch (IOException missing) {
+                // 站点的 SPA 回退会为缺失的脚本和图片返回 HTML。
+                if (path.startsWith("/assets/") || path.startsWith("/fonts/")) {
+                    return new WebResourceResponse("text/plain", "UTF-8", 404, "Not Found",
+                        null, new ByteArrayInputStream(new byte[0]));
+                }
+                return null;
+            }
+        }
+    }
+
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
         viewport = new FrameLayout(this);
-        web = new WebView(this);
-        viewport.addView(web);
         getWindow().setStatusBarColor(Color.TRANSPARENT);
         if (Build.VERSION.SDK_INT >= 29) getWindow().setStatusBarContrastEnforced(false);
         if (Build.VERSION.SDK_INT >= 30) {
@@ -81,6 +123,16 @@ public class MainActivity extends Activity {
         });
         setContentView(viewport);
         setBarColors(Color.WHITE);
+        BundledAssets bundled = new BundledAssets(getApplicationContext().getAssets());
+        ServiceWorkerController.getInstance().setServiceWorkerClient(bundled);
+        startWebView(bundled);
+    }
+
+    private void startWebView(BundledAssets bundled) {
+        immersive = false;
+        retriedPage = false;
+        web = new WebView(this);
+        viewport.addView(web);
         viewport.requestApplyInsets();
         WebSettings settings = web.getSettings();
         settings.setJavaScriptEnabled(true);
@@ -99,7 +151,9 @@ public class MainActivity extends Activity {
             @Override public void onReceivedError(WebView view, WebResourceRequest request, WebResourceError error) {
                 if (request.isForMainFrame() && !retriedPage) {
                     retriedPage = true;
-                    view.postDelayed(() -> view.loadUrl(SITE + "/?retry=1"), 250);
+                    view.postDelayed(() -> {
+                        if (view == web) view.loadUrl(SITE + "/?app=android&retry=1");
+                    }, 250);
                 }
             }
 
@@ -108,11 +162,13 @@ public class MainActivity extends Activity {
             }
 
             @Override public boolean onRenderProcessGone(WebView view, RenderProcessGoneDetail detail) {
+                viewport.removeView(view);
                 view.destroy();
-                web = new WebView(MainActivity.this);
-                viewport.removeAllViews();
-                viewport.addView(web);
-                web.loadUrl(SITE + "/?app=android&retry=render");
+                if (view == web && !isFinishing() && !isDestroyed()) {
+                    upload = null;
+                    backup = null;
+                    startWebView(bundled);
+                }
                 return true;
             }
 
@@ -121,22 +177,8 @@ public class MainActivity extends Activity {
                 return !local(u) && !("https".equals(u.getScheme()) && "github.com".equals(u.getAuthority()));
             }
 
-            // Keep the deployed origin for OAuth and API requests. Serve the SPA from the APK.
             @Override public WebResourceResponse shouldInterceptRequest(WebView v, WebResourceRequest r) {
-                Uri u = r.getUrl();
-                if (!local(u) || !"GET".equals(r.getMethod())) return null;
-                String path = u.getPath();
-                // 更新清单和 APK 必须从线上读取，不能被旧 APK 的内置 assets 截获。
-                if ("/update.json".equals(path) || (path != null && path.startsWith("/downloads/"))) return null;
-                if (path == null || path.startsWith("/api/") || path.contains("..")) return null;
-                String name = r.isForMainFrame() ? "index.html" : path.substring(1);
-                String ext = name.substring(name.lastIndexOf('.') + 1);
-                String mime = MimeTypeMap.getSingleton().getMimeTypeFromExtension(ext);
-                if ("js".equals(ext)) mime = "application/javascript";
-                if ("webmanifest".equals(ext)) mime = "application/manifest+json";
-                try {
-                    return new WebResourceResponse(mime, "UTF-8", getAssets().open(name));
-                } catch (IOException missing) { return null; }
+                return bundled.shouldInterceptRequest(r);
             }
         });
         web.setWebChromeClient(new WebChromeClient() {

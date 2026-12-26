@@ -11,6 +11,8 @@ import type { Asset } from '../types'
 import IconPicker from './IconPicker'
 import CategoryEditor from './CategoryEditor'
 import { triggerBurst } from './ParticleBurst'
+import { Animal } from './Postcard'
+import { useImageUrl } from '../lib/useImage'
 import { PuppyButtonPeek, PuppyPawIcon } from './PuppyMascot'
 
 export default function AssetForm() {
@@ -20,7 +22,10 @@ export default function AssetForm() {
   const db = useData((s) => s.db)
   const saveAsset = useData((s) => s.saveAsset)
   const removeAsset = useData((s) => s.removeAsset)
-  const isPuppy = useTheme((s) => s.theme) === 'puppy'
+  const theme = useTheme(s => s.theme)
+  const isPuppy = theme === 'puppy'
+  const isPost = theme === 'post'
+  const space = useData(s => s.space)
 
   const editing = useMemo<Asset | undefined>(
     () => (editingId ? db.assets.find((a) => a.id === editingId) : undefined),
@@ -64,6 +69,7 @@ export default function AssetForm() {
     setPhotoFile(null)
     setNote('')
   }
+  const storedPhoto = useImageUrl(open && !photoFile ? photo : null, space)
   if (!open) return null
 
   const pickPhoto = (file: File | undefined) => {
@@ -114,22 +120,22 @@ export default function AssetForm() {
   return (
     <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/40 sm:items-center" onClick={closeForm}>
       <div
-        className="flex max-h-[100dvh] w-full max-w-md flex-col rounded-t-3xl bg-surface sm:rounded-3xl"
+        className="archive-form flex max-h-[100dvh] w-full max-w-md flex-col rounded-t-3xl bg-surface sm:rounded-3xl"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center justify-between px-5 pt-4">
-          <h3 className="text-base font-semibold">{editing ? '编辑资产' : '添加资产'}</h3>
-          <button onClick={closeForm} className="rounded-full p-1.5 text-ink-faint hover:bg-surface-2">
+          <h3 className="flex items-center gap-2 text-base font-semibold">{isPost && <Animal index={3} className="size-11" />}{editing ? '编辑资产' : '添加资产'}</h3>
+          <button onClick={closeForm} aria-label="关闭表单" className="rounded-full p-1.5 text-ink-faint hover:bg-surface-2">
             <X size={18} />
           </button>
         </div>
 
-        <div className="flex-1 space-y-4 overflow-y-auto px-5 py-4">
+        <div className="form-sheet flex-1 space-y-4 overflow-y-auto px-5 py-4">
           {/* 照片 / 图标 */}
-          <div className="flex gap-3">
+          <div className="form-picture flex gap-3">
             <div className="relative size-20 shrink-0">
               {photo ? (
-                <img src={photo} alt="" className="size-20 rounded-2xl object-cover" />
+                <img src={photoFile ? photo : storedPhoto ?? undefined} alt="" className="size-20 rounded-2xl object-cover" />
               ) : (
                 <div className={`flex size-20 items-center justify-center rounded-2xl ${categoryColor(categoryId ?? '?', isPuppy)}`}>
                   <AssetIcon name={icon} size={32} />
@@ -141,7 +147,7 @@ export default function AssetForm() {
                     setPhoto(null)
                     setPhotoFile(null)
                   }}
-                  className="absolute -right-1.5 -top-1.5 flex size-6 items-center justify-center rounded-full bg-ink/80 text-white"
+                  aria-label="移除照片" className="absolute -right-1.5 -top-1.5 flex size-6 items-center justify-center rounded-full bg-ink/80 text-white"
                 >
                   <X size={12} />
                 </button>
@@ -180,7 +186,7 @@ export default function AssetForm() {
           </div>
 
           {/* 金额 + 日期 */}
-          <div className="grid grid-cols-2 gap-3">
+          <div className="form-pair grid grid-cols-2 gap-3">
             <div>
               <label className="mb-1.5 block text-xs font-medium text-ink-soft">金额（元）</label>
               <input

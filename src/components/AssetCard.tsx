@@ -5,11 +5,14 @@ import { useTheme } from '../store/theme'
 import type { Asset } from '../types'
 import { PuppyBoneIcon } from './PuppyMascot'
 import Thumb from './Thumb'
+import { ArchiveItem } from './Archive'
 
 export default function AssetCard({ asset, index = 0 }: { asset: Asset; index?: number }) {
   const cat = useData((s) => s.db.categories.find((c) => c.id === asset.categoryId))
-  const isPuppy = useTheme((s) => s.theme) === 'puppy'
+  const theme = useTheme((s) => s.theme)
+  const isPuppy = theme === 'puppy'
   const retired = !!asset.retiredAt
+  if (theme === 'post') return <ArchiveItem asset={asset} category={cat?.name ?? '未分类'} />
 
   const onPointerMove = (e: React.PointerEvent<HTMLAnchorElement>) => {
     if (e.pointerType !== 'mouse') return

@@ -134,7 +134,7 @@ export default function SwipeToDelete({
   return (
     <div
       className={`relative overflow-hidden rounded-2xl ${
-        removing && !isEpaper ? 'max-h-0 opacity-0 transition-all duration-250 ease-out' : 'max-h-40 opacity-100'
+        removing && !isEpaper ? 'max-h-0 opacity-0 transition-all duration-250 ease-out' : theme === 'post' ? 'opacity-100' : 'max-h-40 opacity-100'
       }`}
     >
       {/* 右侧滑出删除按钮：仅在滑动展开时按进度显露，未滑动时完全隐藏避免透出红底 */}

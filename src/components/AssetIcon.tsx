@@ -1,6 +1,8 @@
+import { useState } from 'react'
 import { iconComp } from '../lib/icons'
 import { useTheme } from '../store/theme'
 import items from '../assets/puppy/items.webp'
+import pencilItems from '../assets/post/items.webp'
 
 // 按 items.webp 从左到右、从上到下排列，资产仍保存原来的图标名。
 const stickers = [
@@ -20,23 +22,26 @@ const columns = 4
 const rows = stickers.length / columns
 
 export default function AssetIcon({ name, size }: { name?: string | null; size: number }) {
-  const puppy = useTheme((s) => s.theme === 'puppy')
-  const index = puppy ? stickers.indexOf(name ?? 'other') : -1
-  if (index === -1) {
-    const Icon = iconComp(name)
+  const theme = useTheme((s) => s.theme)
+  const [failed, setFailed] = useState<string>()
+  const sheet = theme === 'post' ? pencilItems : items
+  const fallback = theme === 'post' ? 'package' : 'other'
+  const index = theme === 'puppy' || theme === 'post' ? stickers.indexOf(name ?? fallback) : -1
+  if (index === -1 || failed === sheet) {
+    const Icon = iconComp(name ?? fallback)
     return <Icon size={size} />
   }
   return (
     <span
-      className="block aspect-square max-w-full"
+      className="relative block aspect-square max-w-full overflow-hidden"
       aria-hidden
-      style={{
-        width: Math.round(size * 2),
-        backgroundImage: `url(${items})`,
-        backgroundSize: `${columns * 100}% ${rows * 100}%`,
-        backgroundPositionX: `${(index % columns) * 100 / (columns - 1)}%`,
-        backgroundPositionY: `${Math.floor(index / columns) * 100 / (rows - 1)}%`,
-      }}
-    />
+      style={{ width: Math.round(size * 2) }}
+    >
+      <img src={sheet} alt="" draggable={false} decoding="async" onError={() => setFailed(sheet)}
+        className="absolute max-w-none" style={{
+          width: `${columns * 100}%`, height: `${rows * 100}%`,
+          left: `${-(index % columns) * 100}%`, top: `${-Math.floor(index / columns) * 100}%`,
+        }} />
+    </span>
   )
 }

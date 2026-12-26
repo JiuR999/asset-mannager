@@ -19,12 +19,15 @@ import { useTheme } from '../store/theme'
 import SlidingTabs from '../components/SlidingTabs'
 import { EmptyPuppy, PuppyBoneMedal, PuppySummary } from '../components/PuppyMascot'
 import Thumb from '../components/Thumb'
+import { Animal, Postcard } from '../components/Postcard'
 type Scope = 'all' | 'active' | 'retired'
 
 export default function Stats() {
   const db = useData((s) => s.db)
   const theme = useTheme((s) => s.theme)
   const isPuppy = theme === 'puppy'
+  const illustrated = isPuppy || theme === 'post'
+  const Summary = isPuppy ? PuppySummary : Postcard
   const customAccent = useTheme((s) => s.customAccent)
   const [scope, setScope] = useState<Scope>('all')
   const [year, setYear] = useState<string>('recent')
@@ -114,16 +117,16 @@ export default function Stats() {
       />
 
       {/* 汇总卡 */}
-      {isPuppy ? (
+      {illustrated ? (
         <div className="mt-3 mb-4">
-          <PuppySummary label={spendLabel} amount={fmtMoney(animatedSpend)} stats>
+          <Summary label={spendLabel} amount={fmtMoney(animatedSpend)} stats>
             <span>共 <b>{filtered.length}</b> 件</span>
             {scope === 'retired' ? (
               retiredList.length > 0 && <span>平均服役 <b>{avgService}</b> 天</span>
             ) : (
               <span>{scope === 'all' && `在用 ${activeCount} 件 · `}<b>{fmtDaily(animatedDaily)}</b>/天</span>
             )}
-          </PuppySummary>
+          </Summary>
         </div>
       ) : (
         <div className="mt-3 grid grid-cols-2 gap-2.5">
@@ -140,7 +143,7 @@ export default function Stats() {
         </div>
       )}
 
-      {retiredList.length > 0 && (!isPuppy || scope === 'all') && (
+      {retiredList.length > 0 && (!illustrated || scope === 'all') && (
         <div className="mt-2.5 rounded-2xl bg-surface-2 p-4 text-xs leading-relaxed text-ink-soft">
           已退役 <span className="font-semibold text-ink">{retiredList.length}</span> 件 · 总价值{' '}
           <span className="font-semibold text-ink">{fmtMoney(retiredList.reduce((s, a) => s + a.price, 0))}</span> ·
@@ -165,30 +168,30 @@ export default function Stats() {
             ))}
           </select>
         </div>
-        {isPuppy && monthly.every((m) => m.amount === 0) ? (
+        {illustrated && monthly.every((m) => m.amount === 0) ? (
           <div className="clear-both flex flex-col items-center gap-2 py-6 text-sm text-ink-faint">
-            <EmptyPuppy retired={scope === 'retired'} />
+            {isPuppy ? <EmptyPuppy retired={scope === 'retired'} /> : <Animal index={7} className="w-24" />}
             这段时间没有花费记录
           </div>
         ) : (
           <ResponsiveContainer width="100%" height={200}>
-            <BarChart data={monthly} margin={{ top: isPuppy ? 8 : 4, right: 4, left: 4, bottom: 0 }}>
-              {isPuppy && <CartesianGrid vertical={false} stroke="var(--line)" strokeDasharray="4 4" />}
+            <BarChart data={monthly} margin={{ top: illustrated ? 8 : 4, right: 4, left: 4, bottom: 0 }}>
+              {illustrated && <CartesianGrid vertical={false} stroke="var(--line)" strokeDasharray="4 4" />}
               <XAxis
                 dataKey="month"
-                tick={{ fontSize: 10, fill: isPuppy ? 'var(--ink-faint)' : '#a3a3a3' }}
+                tick={{ fontSize: 10, fill: illustrated ? 'var(--ink-faint)' : '#a3a3a3' }}
                 axisLine={false}
                 tickLine={false}
-                interval={isPuppy ? 0 : 'preserveStartEnd'}
-                tickFormatter={isPuppy ? (month: string) => month.replace('月', '').padStart(2, '0') : undefined}
+                interval={illustrated ? 0 : 'preserveStartEnd'}
+                tickFormatter={illustrated ? (month: string) => month.replace('月', '').padStart(2, '0') : undefined}
               />
-              <YAxis hide={!isPuppy} width={42} tick={{ fontSize: 10, fill: 'var(--ink-faint)' }} axisLine={false} tickLine={false} />
+              <YAxis hide={!illustrated} width={42} tick={{ fontSize: 10, fill: 'var(--ink-faint)' }} axisLine={false} tickLine={false} />
               <Tooltip
                 cursor={{ fill: 'rgba(0,0,0,0.03)' }}
                 formatter={(v) => [fmtMoney(Number(v)), '花费']}
                 contentStyle={{ borderRadius: 12, border: 'none', boxShadow: '0 4px 12px rgba(0,0,0,0.08)', fontSize: 12 }}
               />
-              <Bar dataKey="amount" fill="var(--accent)" stroke={isPuppy ? 'var(--accent-ink)' : 'none'} radius={[6, 6, 0, 0]} maxBarSize={28} />
+              <Bar dataKey="amount" fill="var(--accent)" stroke={illustrated ? 'var(--accent-ink)' : 'none'} radius={[6, 6, 0, 0]} maxBarSize={28} />
             </BarChart>
           </ResponsiveContainer>
         )}
@@ -197,8 +200,8 @@ export default function Stats() {
       {/* 分类占比 */}
       {byCategory.length > 0 && (
         <Section title="分类占比">
-          <div className={`flex items-center ${isPuppy ? 'flex-col sm:flex-row' : ''}`}>
-            <div className={isPuppy ? 'relative w-full sm:w-[45%]' : 'relative w-[45%]'}>
+          <div className={`flex items-center ${illustrated ? 'flex-col sm:flex-row' : ''}`}>
+            <div className={illustrated ? 'relative w-full sm:w-[45%]' : 'relative w-[45%]'}>
               <ResponsiveContainer width="100%" height={180}>
                 <PieChart>
                   <Pie
@@ -223,10 +226,10 @@ export default function Stats() {
               </ResponsiveContainer>
               <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
                 <span className="text-[11px] text-ink-faint">总花费</span>
-                <span className={`font-bold text-ink ${isPuppy && fmtMoney(totalSpend).length > 10 ? 'max-w-20 text-center text-xs wrap-anywhere' : 'text-sm'}`}>{fmtMoney(totalSpend)}</span>
+                <span className={`font-bold text-ink ${illustrated && fmtMoney(totalSpend).length > 10 ? 'max-w-20 text-center text-xs wrap-anywhere' : 'text-sm'}`}>{fmtMoney(totalSpend)}</span>
               </div>
             </div>
-            <div className={`flex-1 space-y-1.5 pl-2 ${isPuppy ? 'w-full min-w-0' : ''}`}>
+            <div className={`flex-1 space-y-1.5 pl-2 ${illustrated ? 'w-full min-w-0' : ''}`}>
               {byCategory.slice(0, 7).map((c, i) => (
                 <div key={c.name} className="flex items-center gap-2 text-xs">
                   <span className="size-2.5 shrink-0 rounded-full" style={{ background: colors[i % colors.length] }} />

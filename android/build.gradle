@@ -10,7 +10,7 @@ android {
     defaultConfig {
         minSdk 26
         targetSdk 35
-        versionCode 4
+        versionCode 5
         versionName appVersion
     }
     signingConfigs {
@@ -26,7 +26,7 @@ android {
             signingConfig signingConfigs.debug
         }
     }
-    sourceSets.main.assets.srcDirs = ['../dist']
+    sourceSets.main.assets.srcDirs = ["$buildDir/generated/web"]
     sourceSets.main.res.srcDir "$buildDir/generated/icon"
 }
 
@@ -42,4 +42,11 @@ tasks.register('appIcon', Copy) {
     rename { 'icon.png' }
 }
 preBuild.dependsOn appIcon
+// 网页下载目录里的旧安装包不属于 WebView 的内置资源。
+tasks.register('webAssets', Sync) {
+    from '../dist'
+    exclude 'downloads/**'
+    into "$buildDir/generated/web"
+}
+preBuild.dependsOn webAssets
 dependencies { implementation('androidx.core:core:1.15.0') { transitive = false } }

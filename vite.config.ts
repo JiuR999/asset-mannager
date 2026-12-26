@@ -10,6 +10,16 @@ export default defineConfig({
     __APP_VERSION__: JSON.stringify(process.env.npm_package_version ?? packageJson.version ?? 'dev'),
   },
   plugins: [react(), tailwindcss()],
+  build: {
+    rolldownOptions: {
+      output: {
+        // 保留源文件的中文纸张名称，包内 URL 避免空格和非 ASCII 编码差异。
+        assetFileNames: ({ names }) => names.some(name => /[^\w.-]/.test(name))
+          ? 'assets/[hash][extname]'
+          : 'assets/[name]-[hash][extname]',
+      },
+    },
+  },
   server: {
     port: 5173,
     strictPort: true,

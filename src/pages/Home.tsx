@@ -1,5 +1,5 @@
 import { useMemo, useState, type ReactNode } from 'react'
-import { ArrowDownWideNarrow, ChevronDown, CloudCheck, CloudOff, Search } from 'lucide-react'
+import { LayoutGrid, List, ArrowDownWideNarrow, ChevronDown, CloudCheck, CloudOff, Search } from 'lucide-react'
 import { useAuth } from '../store/auth'
 import { useAccounts } from '../store/accounts'
 import { useData } from '../store/data'
@@ -10,6 +10,7 @@ import { useCountUp } from '../lib/useCountUp'
 import { useLongPress } from '../lib/useLongPress'
 import { dailyCost, fmtDaily, fmtMoney, totalDaily } from '../lib/cost'
 import AssetCard from '../components/AssetCard'
+import { Animal, Postcard } from '../components/Postcard'
 import Avatar from '../components/Avatar'
 import AccountSwitcher from '../components/AccountSwitcher'
 import SlidingTabs from '../components/SlidingTabs'
@@ -34,6 +35,11 @@ export default function Home() {
   const removeAsset = useData((s) => s.removeAsset)
   const theme = useTheme((s) => s.theme)
   const isPuppy = theme === 'puppy'
+  const isPost = theme === 'post'
+  const view = useTheme(s => s.postView)
+  const setView = useTheme(s => s.setPostView)
+  const illustrated = isPuppy || isPost
+  const Summary = isPost ? Postcard : PuppySummary
   const identity = useAuth((s) => s.identity)!
   const currentAccount = useAccounts((s) => s.accounts.find((a) => a.name === identity.name))
 
@@ -66,7 +72,7 @@ export default function Home() {
   }, [db.assets, tab, cat, query, sort])
 
   return (
-    <div className="mx-auto min-h-dvh max-w-2xl px-4 pb-28 pt-safe">
+    <div className="archive-home mx-auto min-h-dvh max-w-2xl px-4 pb-28 pt-safe">
       {/* 顶栏（头像 / 文字块：点击或长按呼出账号切换） */}
       <header className="flex items-center justify-between pb-3 pt-5">
         <button
@@ -75,7 +81,9 @@ export default function Home() {
           aria-label="切换账号"
           className="-ml-1 flex min-w-0 items-center gap-2.5 rounded-2xl p-1 text-left active:scale-[0.98]"
         >
-          {isPuppy && !currentAccount?.avatar ? (
+          {isPost && !currentAccount?.avatar ? (
+            <Animal index={0} className="w-12 -rotate-6" />
+          ) : isPuppy && !currentAccount?.avatar ? (
             <PuppyMiniAvatar size={44} />
           ) : (
             <Avatar
@@ -88,7 +96,7 @@ export default function Home() {
           <div className="min-w-0">
             <h1 className="flex items-center gap-1 text-lg font-bold leading-tight">
               <span className="truncate">嗨，{identityName}</span>
-              {isPuppy && <ChevronDown className="shrink-0" size={15} />}
+              {illustrated && <ChevronDown className="shrink-0" size={15} />}
             </h1>
             <p className="flex items-center gap-1 text-xs text-ink-faint">
               彦豆小库
@@ -96,15 +104,15 @@ export default function Home() {
             </p>
           </div>
         </button>
-        <SyncBadge sync={sync} onRetry={retrySync} isPuppy={isPuppy} />
+        <SyncBadge sync={sync} onRetry={retrySync} illustrated={illustrated} />
       </header>
 
       {/* 总览卡 */}
-      {isPuppy ? (
-        <PuppySummary label="日均成本" amount={fmtDaily(animatedDaily)}>
+      {illustrated ? (
+        <Summary label="日均成本" amount={fmtDaily(animatedDaily)}>
           <span>在用 <b>{active.length}</b> 件</span>
           <span>总值 <b>{fmtMoney(animatedValue)}</b></span>
-        </PuppySummary>
+        </Summary>
       ) : (
         <div className="relative rounded-2xl bg-gradient-to-br from-hero-from to-hero-to p-4 text-white shadow-md shadow-black/10">
           <p className="text-xs text-white/85">在用 {active.length} 件 · 合计 {fmtMoney(animatedValue)}</p>
@@ -130,19 +138,19 @@ export default function Home() {
       />
 
       {/* 搜索 + 排序 */}
-      <div className="mt-3 flex gap-2">
+      <div className="archive-tools mt-3 flex gap-2">
         <div className="paper-line flex min-w-0 flex-1 items-center gap-2 rounded-xl bg-surface px-3 shadow-sm">
           <Search size={16} className="shrink-0 text-ink-faint" />
           <input
             aria-label="搜索资产"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder={isPuppy ? '搜索名称或备注' : '搜索资产'}
+            placeholder={illustrated ? '搜索名称或备注' : '搜索资产'}
             className="min-w-0 w-full bg-transparent py-2.5 text-sm outline-none"
           />
         </div>
         <label className="relative flex">
-          {isPuppy && <ArrowDownWideNarrow size={16} className="pointer-events-none absolute left-3 self-center" />}
+          {illustrated && <ArrowDownWideNarrow size={16} className="pointer-events-none absolute left-3 self-center" />}
           <select
             aria-label="排序方式"
             value={sort}
@@ -154,6 +162,12 @@ export default function Home() {
             <option value="date">按日期</option>
           </select>
         </label>
+        {isPost && (
+          <button className="archive-switch" aria-label={view === 'boxes' ? '切换为清单' : '切换为收纳盒'}
+            onClick={() => { setSwipedId(null); setView(view === 'boxes' ? 'list' : 'boxes') }}>
+            {view === 'boxes' ? <List size={20} /> : <LayoutGrid size={19} />}
+          </button>
+        )}
       </div>
 
       {/* 分类筛选 */}
@@ -169,7 +183,7 @@ export default function Home() {
       </div>
 
       {/* 列表 */}
-      <div className="mt-3 space-y-2.5">
+      <div className={isPost ? 'archive-items' : 'mt-3 space-y-2.5'} data-view={isPost && list.length ? view : undefined}>
         {list.map((a, idx) => (
           <SwipeToDelete
             key={a.id}
@@ -191,12 +205,13 @@ export default function Home() {
           </SwipeToDelete>
         ))}
         {list.length === 0 && (
-          <div className={`flex flex-col items-center gap-3 text-center ${isPuppy ? 'py-6' : 'py-14'}`}>
+          <div className={`flex flex-col items-center gap-3 text-center ${illustrated ? 'py-6' : 'py-14'}`}>
+            {isPost && <Animal index={filtering ? 7 : 8} className="w-28" />}
             {isPuppy && <EmptyPuppy retired={tab === 'retired' && !filtering} />}
             <p className="text-sm text-ink-faint">
-              {isPuppy && filtering ? '没有找到符合条件的资产' : tab === 'active' ? '还没有在用的资产' : '没有已退役的资产'}
+              {illustrated && filtering ? '没有找到符合条件的资产' : tab === 'active' ? '还没有在用的资产' : '没有已退役的资产'}
             </p>
-            {isPuppy && filtering ? (
+            {illustrated && filtering ? (
               <button
                 className="rounded-full bg-accent-soft px-4 py-2 text-sm font-semibold text-accent-ink"
                 onClick={() => {
@@ -226,7 +241,7 @@ export default function Home() {
   )
 }
 
-function SyncBadge({ sync, onRetry, isPuppy }: { sync: string; onRetry: () => void; isPuppy: boolean }) {
+function SyncBadge({ sync, onRetry, illustrated }: { sync: string; onRetry: () => void; illustrated: boolean }) {
   const pending = useData(s => s.pending)
   if (['offline', 'error', 'conflict'].includes(sync)) {
     return (
@@ -240,7 +255,7 @@ function SyncBadge({ sync, onRetry, isPuppy }: { sync: string; onRetry: () => vo
   }
   return (
     <span className="flex shrink-0 items-center gap-1.5 text-xs text-ink-faint">
-      {isPuppy ? (
+      {illustrated ? (
         <CloudCheck size={17} className={sync === 'saving' ? 'text-amber-700 animate-pulse' : 'text-[#508664]'} />
       ) : (
         <span className={`size-1.5 rounded-full ${sync === 'saving' ? 'bg-amber-400' : 'bg-emerald-400'}`} />

@@ -10,6 +10,7 @@ import AssetIcon from '../components/AssetIcon'
 import DataTools from '../components/DataTools'
 import { PUPPY_ACCENT } from '../lib/color'
 import hug from '../assets/puppy/hug.webp'
+import { Animal } from '../components/Postcard'
 import FloatingBack from '../components/FloatingBack'
 import CategoryEditor from '../components/CategoryEditor'
 import type { Category, GuestUser } from '../types'
@@ -24,6 +25,7 @@ const THEMES: { id: ThemeId; label: string; desc: string; swatch: string }[] = [
   { id: 'epaper', label: '电子纸', desc: '纸感护眼', swatch: '#b08b2e' },
   { id: 'epaper-pro', label: '电子纸 Pro', desc: '纸间手账 · 可换纸', swatch: '#a8801f' },
   { id: 'puppy', label: '线条小狗', desc: '小白和小棕的手账', swatch: PUPPY_ACCENT },
+  { id: 'post', label: '兔子邮局', desc: '彩铅收纳盒 · 动物手账', swatch: '#456b59' },
 ]
 
 const PRESETS = ['#0ea5e9', '#06b6d4', '#2563eb', '#6366f1', '#8b5cf6', '#0d9488', '#059669', '#334155']
@@ -226,12 +228,14 @@ export default function Settings() {
                 key={t.id}
                 onClick={() => setTheme(t.id)}
                 aria-pressed={active}
-                className={`relative rounded-2xl border p-3 text-left transition ${t.id === 'puppy' ? 'col-span-2' : ''} ${
+                className={`relative rounded-2xl border p-3 text-left transition ${t.id === 'puppy' || t.id === 'post' ? 'col-span-2' : ''} ${
                   active ? 'border-accent bg-accent-soft' : 'border-line bg-surface hover:border-accent/40'
                 }`}
               >
                 <div className="flex items-center gap-2">
-                  {t.id === 'puppy' ? (
+                  {t.id === 'post' ? (
+                    <Animal index={6} className="mx-3 w-14" />
+                  ) : t.id === 'puppy' ? (
                     <img src={hug} alt="" className="mr-1 w-20" />
                   ) : (
                     <span className="size-7 shrink-0 rounded-full border border-black/10" style={{ background: swatch }} />

@@ -13,7 +13,17 @@
     <title>彦豆小库</title>
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root">
+      <div id="startup-retry" hidden style="padding: 40vh 1rem 0; text-align: center">
+        页面未能打开，<a href="">重新加载</a>
+      </div>
+    </div>
+    <script>
+      setTimeout(function () {
+        var retry = document.getElementById('startup-retry')
+        if (retry) retry.hidden = false
+      }, 5000)
+    </script>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

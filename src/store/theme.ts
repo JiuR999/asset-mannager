@@ -12,6 +12,7 @@ export type ThemeId =
   | 'epaper'
   | 'epaper-pro'
   | 'puppy'
+  | 'post'
 
 /** 底部导航实现：css = 纯 CSS 弹簧拖拽版，webgl = 液态玻璃高光版 */
 export type NavStyle = 'css' | 'webgl'
@@ -21,6 +22,10 @@ export type FontId = 'system' | 'zcool-kuaile' | 'long-cang' | 'lxgw-wenkai'
 
 interface ThemeState {
   theme: ThemeId
+  postView: 'boxes' | 'list'
+  postPaper: 'rabbit' | 'cat' | 'goose'
+  setPostView: (postView: ThemeState['postView']) => void
+  setPostPaper: (postPaper: ThemeState['postPaper']) => void
   /** 「普通 / 玻璃拟态 / 液态玻璃 / 线条小狗」主题的自定义主色（null = 各自默认色） */
   customAccent: string | null
   /** 「电子纸 Pro」的纸张背景（null = 跟随主题默认米白） */
@@ -44,6 +49,10 @@ export const useTheme = create<ThemeState>()(
   persist(
     (set) => ({
       theme: 'puppy',
+      postView: 'boxes',
+      postPaper: 'goose',
+      setPostView: (postView) => set({ postView }),
+      setPostPaper: (postPaper) => set({ postPaper }),
       customAccent: null,
       paperBg: null,
       navStyle: 'css',

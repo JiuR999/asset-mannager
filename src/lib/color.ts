@@ -172,6 +172,7 @@ export function chartPalette(theme: ThemeId, customAccent: string | null): strin
     return spreadFromHue(h, s, l)
   }
   if (theme === 'puppy') return customAccent ? [customAccent, ...PUPPY_PALETTE.slice(1)] : PUPPY_PALETTE
+  if (theme === 'post') return ['#537865', '#ca8265', '#e2b454', '#749ec0', '#aa90ba', '#df9da4', '#9aaf6c', '#926449']
   if (theme === 'swiss') return SWISS_PALETTE
   if (theme === 'softmed') return SOFTMED_PALETTE
   if (theme === 'epaper' || theme === 'epaper-pro') return EPAPER_PALETTE

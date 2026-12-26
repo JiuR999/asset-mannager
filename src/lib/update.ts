@@ -1,3 +1,5 @@
+import { android } from './backup'
+
 declare const __APP_VERSION__: string
 
 const VERSION_KEY = 'yandou-app-version'
@@ -55,6 +57,14 @@ export function consumeLocalVersionChange() {
 
 export function registerUpdateWatcher(onUpdate: (version: string) => void) {
   if (!('serviceWorker' in navigator)) return () => undefined
+  if (android) {
+    // APK 自带静态资源。清理旧安装的网页更新脚本，保留账号、离线账本和照片。
+    navigator.serviceWorker.getRegistration('/').then(registration => {
+      const worker = registration?.active ?? registration?.waiting ?? registration?.installing
+      if (worker && new URL(worker.scriptURL).pathname === '/sw.js') return registration?.unregister()
+    }).catch(() => undefined)
+    return () => undefined
+  }
 
   let disposed = false
   let registration: ServiceWorkerRegistration | undefined
