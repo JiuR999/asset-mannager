@@ -29,7 +29,6 @@
 [data-theme="post"] h1 { font-size: 1.3rem; }
 [data-theme="post"] h2, [data-theme="post"] h3 { font-size: 1.06rem; }
 [data-theme="post"] .archive-home > header { padding-block: .85rem .45rem; }
-[data-theme="post"] .archive-home > header img { height: 42px; object-fit: contain; }
 [data-theme="post"] .archive-home > header h1 { font-family: var(--marker); font-size: 1.65rem; }
 [data-theme="post"] .archive-home > header p { font-size: .82rem; }
 .postcard {

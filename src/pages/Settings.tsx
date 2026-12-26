@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react'
-import { Check, Copy, LogOut, Palette, Plus, RefreshCw, ShieldCheck, Trash2, User, UserPlus } from 'lucide-react'
+import { Check, Copy, LogOut, Palette, Plus, RefreshCw, Trash2, UserPlus } from 'lucide-react'
 import { useAuth } from '../store/auth'
 import { useData } from '../store/data'
-import { useTheme, type ThemeId, type FontId } from '../store/theme'
+import { FONTS, useTheme, type ThemeId } from '../store/theme'
 import { PAPER_SOLIDS, PAPER_TEXTURES } from '../lib/paperBg'
 import { toast } from '../store/toast'
 import { categoryColor } from '../lib/icons'
@@ -11,6 +11,7 @@ import DataTools from '../components/DataTools'
 import { PUPPY_ACCENT } from '../lib/color'
 import hug from '../assets/puppy/hug.webp'
 import { Animal } from '../components/Postcard'
+import ProfileAvatar from '../components/ProfileAvatar'
 import FloatingBack from '../components/FloatingBack'
 import CategoryEditor from '../components/CategoryEditor'
 import type { Category, GuestUser } from '../types'
@@ -30,13 +31,6 @@ const THEMES: { id: ThemeId; label: string; desc: string; swatch: string }[] = [
 
 const PRESETS = ['#0ea5e9', '#06b6d4', '#2563eb', '#6366f1', '#8b5cf6', '#0d9488', '#059669', '#334155']
 const PUPPY_PRESETS = [PUPPY_ACCENT, '#f89987', '#ff7aa2', '#ffa95a', '#9bc9a0', '#8fc4f0', '#b6a2ec']
-
-const FONTS: { id: FontId; label: string; sample: string; css: string }[] = [
-  { id: 'system', label: '默认（跟随手机）', sample: '使用手机系统字体', css: 'ui-sans-serif, system-ui, sans-serif' },
-  { id: 'zcool-kuaile', label: '站酷快乐体', sample: '今天也要元气满满 ✨', css: '"ZCOOL KuaiLe Local", sans-serif' },
-  { id: 'long-cang', label: '龙藏体', sample: '慢慢写，也很好看', css: '"Long Cang Local", cursive' },
-  { id: 'lxgw-wenkai', label: '霞鹜文楷', sample: '把日子过成小诗 ♡', css: '"LXGW WenKai Local", serif' },
-]
 
 function genCode(len = 6): string {
   const chars = 'abcdefghjkmnpqrstuvwxyz23456789'
@@ -163,9 +157,7 @@ export default function Settings() {
       {/* 身份 */}
       <div className="rounded-2xl bg-surface p-4 shadow-sm">
         <div className="flex items-center gap-3">
-          <div className={`flex size-11 items-center justify-center rounded-2xl ${isOwner ? 'bg-ink text-white' : 'bg-accent-soft text-accent-ink'}`}>
-            {isOwner ? <ShieldCheck size={22} /> : <User size={22} />}
-          </div>
+          <ProfileAvatar />
           <div className="flex-1">
             <p className="font-semibold">{space}</p>
             <p className="text-xs text-ink-faint">
@@ -417,7 +409,7 @@ export default function Settings() {
             <button key={f.id} onClick={() => setFont(f.id)} aria-pressed={font === f.id}
               className={`rounded-xl border p-2.5 text-left transition ${font === f.id ? 'border-accent bg-accent-soft' : 'border-line bg-surface'}`}>
               <p className="text-xs font-medium text-ink-soft">{f.label}</p>
-              <p className="mt-1 truncate text-base text-ink" style={{ fontFamily: f.css }}>{f.sample}</p>
+              <p data-font={f.id} className="mt-1 truncate font-sans text-base text-ink">{f.sample}</p>
             </button>
           ))}
         </div>

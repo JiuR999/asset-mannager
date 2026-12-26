@@ -1,7 +1,5 @@
 import { useMemo, useState, type ReactNode } from 'react'
 import { LayoutGrid, List, ArrowDownWideNarrow, ChevronDown, CloudCheck, CloudOff, Search } from 'lucide-react'
-import { useAuth } from '../store/auth'
-import { useAccounts } from '../store/accounts'
 import { useData } from '../store/data'
 import { useTheme } from '../store/theme'
 import { toast } from '../store/toast'
@@ -11,14 +9,13 @@ import { useLongPress } from '../lib/useLongPress'
 import { dailyCost, fmtDaily, fmtMoney, totalDaily } from '../lib/cost'
 import AssetCard from '../components/AssetCard'
 import { Animal, Postcard } from '../components/Postcard'
-import Avatar from '../components/Avatar'
+import ProfileAvatar from '../components/ProfileAvatar'
 import AccountSwitcher from '../components/AccountSwitcher'
 import SlidingTabs from '../components/SlidingTabs'
 import SwipeToDelete from '../components/SwipeToDelete'
 import {
   EmptyPuppy,
   PuppyBoneIcon,
-  PuppyMiniAvatar,
   PuppyPawIcon,
   PuppySummary,
 } from '../components/PuppyMascot'
@@ -40,8 +37,6 @@ export default function Home() {
   const setView = useTheme(s => s.setPostView)
   const illustrated = isPuppy || isPost
   const Summary = isPost ? Postcard : PuppySummary
-  const identity = useAuth((s) => s.identity)!
-  const currentAccount = useAccounts((s) => s.accounts.find((a) => a.name === identity.name))
 
   const [tab, setTab] = useState<Tab>('active')
   const [query, setQuery] = useState('')
@@ -81,18 +76,7 @@ export default function Home() {
           aria-label="切换账号"
           className="-ml-1 flex min-w-0 items-center gap-2.5 rounded-2xl p-1 text-left active:scale-[0.98]"
         >
-          {isPost && !currentAccount?.avatar ? (
-            <Animal index={0} className="w-12 -rotate-6" />
-          ) : isPuppy && !currentAccount?.avatar ? (
-            <PuppyMiniAvatar size={44} />
-          ) : (
-            <Avatar
-              name={identity.name}
-              avatar={currentAccount?.avatar}
-              isOwner={identity.mode === 'owner'}
-              size={40}
-            />
-          )}
+          <ProfileAvatar />
           <div className="min-w-0">
             <h1 className="flex items-center gap-1 text-lg font-bold leading-tight">
               <span className="truncate">嗨，{identityName}</span>

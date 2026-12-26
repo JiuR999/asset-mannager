@@ -8,7 +8,9 @@
 - 主人可在 App「设置 → 访客管理」直接添加/删除访客（存于数据仓库 `users.json`，无需改环境变量、无需重新部署）
 - 支持拍照（前端压缩后入库）、图标选择、分类管理、退役/恢复、统计图表（花费趋势 / 分类占比 / 日均 TOP5 / 退役总结）、JSON 导出备份、PWA 添加到主屏幕、多套主题（含线条小狗和兔子邮局）与「普通」主题自定义配色
 
-在「设置 → 外观主题」选择「兔子邮局」。首页按分类给收纳盒上色，点排序右侧图标切换收纳盒和清单。点物品打开档案，底部三个小动物分别切换信笺、相簿和作业本，点照片可看大图。视图和排版偏好保存在本机。系统字体模式下使用内置霞鹜文楷和龙藏体，也可在设置中改选字体。设计参考 [Tiny Type](https://tinytypezoo.com/)、[Wired Elements](https://github.com/rough-stuff/wired-elements) 和 [Rough Notation](https://github.com/rough-stuff/rough-notation)。
+在「设置 → 外观主题」选择「兔子邮局」。首页按分类给收纳盒上色，点排序右侧图标切换收纳盒和清单。点物品打开档案，底部三个小动物分别切换信笺、相簿和作业本，点照片可看大图。视图和排版偏好保存在本机。默认使用霞鹜文楷搭配龙藏体。龙藏体仅用于兔子邮局的默认排版，手动选择字体后会统一使用所选字体。设计参考 [Tiny Type](https://tinytypezoo.com/)、[Wired Elements](https://github.com/rough-stuff/wired-elements) 和 [Rough Notation](https://github.com/rough-stuff/rough-notation)。
+
+「设置 → 更换字体」提供系统默认和七款内置字体。新增的 [荆南麦圆体](https://github.com/maoken-fonts/KNMaiyuan)、[悠哉字体](https://github.com/lxgw/yozai-font)、[小赖字体](https://github.com/lxgw/kose-font)、[站酷小薇体](https://github.com/google/fonts/tree/main/ofl/zcoolxiaowei) 和 [猫啃什锦黑 Lite](https://github.com/maoken-fonts/MaokenAssortedSans) 使用完整字库的 WOFF2 压缩版，版权和许可文件随字库放在 `public/fonts` 目录下。
 
 ## 技术栈
 

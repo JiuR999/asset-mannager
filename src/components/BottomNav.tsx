@@ -1,4 +1,4 @@
-import { Component, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { Component, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { useLocation, useNavigate } from 'react-router'
 import { ChartPie, House, Plus, Settings, type LucideIcon } from 'lucide-react'
 import { LiquidGlassNav } from 'webgl-liquid-glass'
@@ -18,6 +18,10 @@ const tabs = [
   { to: '/settings', label: '设置', icon: Settings },
 ] as { to: string; label: string; icon: LucideIcon }[]
 
+function isTabActive(pathname: string, to: string) {
+  return to === '/' ? pathname === '/' : pathname.startsWith(to)
+}
+
 export default function BottomNav() {
   const openForm = useUi((s) => s.openForm)
   const navigate = useNavigate()
@@ -26,9 +30,7 @@ export default function BottomNav() {
   const theme = useTheme((s) => s.theme)
   const isPuppy = theme === 'puppy'
 
-  const activeIndex = tabs.findIndex((t) =>
-    t.to === '/' ? pathname === '/' : pathname.startsWith(t.to),
-  )
+  const activeIndex = tabs.findIndex((t) => isTabActive(pathname, t.to))
   const activeTo = tabs[activeIndex]?.to ?? '/'
 
   // 详情页/设置页沿用旧布局不显示导航；用 display 隐藏而非卸载，避免 WebGL 上下文反复重建
@@ -40,7 +42,7 @@ export default function BottomNav() {
       {theme === 'post' && <div className="post-nav-shade" aria-hidden />}
       {navStyle === 'webgl' ? (
         <WebGLErrorBoundary fallback={<CssNav navigate={navigate} activeIndex={activeIndex} isPuppy={isPuppy} />}>
-          <WebGLNav navigate={navigate} activeTo={activeTo} isPuppy={isPuppy} />
+          <WebGLNav navigate={navigate} activeTo={activeTo} />
         </WebGLErrorBoundary>
       ) : (
         <CssNav navigate={navigate} activeIndex={activeIndex} isPuppy={isPuppy} />
@@ -75,42 +77,37 @@ class WebGLErrorBoundary extends Component<{ fallback: ReactNode; children: Reac
   }
 }
 
-function renderTabIcon(to: string, Fallback: LucideIcon, active: boolean, isPuppy: boolean) {
-  if (!isPuppy) return <NavIcon to={to} icon={Fallback} active={active} />
-  if (to === '/') return <PuppyNavHome active={active} />
-  if (to === '/stats') return <PuppyNavStats active={active} />
-  return <PuppyNavSettings active={active} />
+function NavIcon({ to, icon: Icon }: { to: string; icon: LucideIcon }) {
+  const { pathname } = useLocation()
+  const theme = useTheme((s) => s.theme)
+  const active = isTabActive(pathname, to)
+  if (theme === 'puppy') {
+    if (to === '/') return <PuppyNavHome active={active} />
+    if (to === '/stats') return <PuppyNavStats active={active} />
+    return <PuppyNavSettings active={active} />
+  }
+  if (theme === 'post') return <Animal index={to === '/' ? 0 : to === '/stats' ? 1 : 2} className="size-8" />
+  return <Icon size={20} strokeWidth={active ? 2.4 : 2} />
 }
 
-function NavIcon({ to, icon: Icon, active }: { to: string; icon: LucideIcon; active: boolean }) {
-  const post = useTheme(s => s.theme === 'post')
-  if (!post) return <Icon size={20} strokeWidth={active ? 2.4 : 2} />
-  return <Animal index={to === '/' ? 0 : to === '/stats' ? 1 : 2} className="size-8" />
-}
+// items 引用变化会让库销毁画布的 WebGL 上下文。路由和主题变化由图标自己订阅。
+const glassItems = tabs.map(({ to, label, icon }) => ({
+  id: to,
+  label,
+  icon: <NavIcon to={to} icon={icon} />,
+}))
 
 function WebGLNav({
   navigate,
   activeTo,
-  isPuppy,
 }: {
   navigate: (to: string) => void
   activeTo: string
-  isPuppy: boolean
 }) {
-  const items = useMemo(
-    () =>
-      tabs.map((t) => ({
-        id: t.to,
-        label: t.label,
-        icon: renderTabIcon(t.to, t.icon, activeTo === t.to, isPuppy),
-      })),
-    [activeTo, isPuppy],
-  )
-
   return (
     <LiquidGlassNav
       className="dock-glass"
-      items={items}
+      items={glassItems}
       activeItem={activeTo}
       onItemChange={(id) => navigate(id)}
       activeColor="var(--accent-ink)"
@@ -269,7 +266,7 @@ function CssNav({
             }`}
           >
             <span className={`transition-transform duration-200 ${active && isPuppy ? 'scale-110' : ''}`}>
-              {renderTabIcon(t.to, t.icon, active, isPuppy)}
+              <NavIcon to={t.to} icon={t.icon} />
             </span>
             {t.label}
           </button>

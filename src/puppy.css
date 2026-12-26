@@ -33,8 +33,11 @@
     linear-gradient(#ac7c3d0b 1px, transparent 1px),
     linear-gradient(90deg, #ac7c3d0b 1px, transparent 1px);
   background-size: 24px 24px;
-  font-family: ui-rounded, "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
   font-variant-numeric: tabular-nums;
+}
+
+[data-theme="puppy"][data-font="system"] body {
+  font-family: ui-rounded, "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
 }
 
 [data-theme="puppy"] :is(button, a, select, input, textarea):focus-visible {

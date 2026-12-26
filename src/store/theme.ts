@@ -17,8 +17,18 @@ export type ThemeId =
 /** 底部导航实现：css = 纯 CSS 弹簧拖拽版，webgl = 液态玻璃高光版 */
 export type NavStyle = 'css' | 'webgl'
 
-/** 本机可用的字体组合，避免依赖远程字体服务。 */
-export type FontId = 'system' | 'zcool-kuaile' | 'long-cang' | 'lxgw-wenkai'
+export const FONTS = [
+  { id: 'system', label: '默认（跟随手机）', sample: '手机系统字体' },
+  { id: 'zcool-kuaile', label: '站酷快乐体', sample: '今天元气满满' },
+  { id: 'lxgw-wenkai', label: '霞鹜文楷', sample: '把日子写成诗' },
+  { id: 'kn-maiyuan', label: '荆南麦圆体', sample: '奶油小泡芙' },
+  { id: 'yozai', label: '悠哉字体', sample: '午后慢慢散步' },
+  { id: 'xiaolai', label: '小赖字体', sample: '晴天日记本' },
+  { id: 'zcool-xiaowei', label: '站酷小薇体', sample: '花间一封信' },
+  { id: 'maoken-assorted-lite', label: '猫啃什锦黑 Lite', sample: '草莓涂鸦贴纸' },
+] as const
+
+export type FontId = (typeof FONTS)[number]['id']
 
 interface ThemeState {
   theme: ThemeId
@@ -67,6 +77,15 @@ export const useTheme = create<ThemeState>()(
       setMotionEnhanced: (motionEnhanced) => set({ motionEnhanced }),
       setFont: (font) => set({ font }),
     }),
-    { name: 'asset-theme' },
+    {
+      name: 'asset-theme',
+      version: 1,
+      migrate: (persisted) => {
+        const saved = persisted as Partial<ThemeState>
+        // 已下架的字体恢复为默认值，其他外观偏好保持不变。
+        const font = FONTS.find((f) => f.id === saved.font)?.id ?? 'system'
+        return { ...saved, font }
+      },
+    },
   ),
 )

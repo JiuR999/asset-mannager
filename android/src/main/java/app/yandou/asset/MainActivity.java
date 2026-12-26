@@ -85,6 +85,7 @@ public class MainActivity extends Activity {
                 case "css": mime = "text/css"; break;
                 case "webp": mime = "image/webp"; break;
                 case "ttf": mime = "font/ttf"; break;
+                case "woff2": mime = "font/woff2"; break;
                 case "webmanifest": mime = "application/manifest+json"; break;
             }
             String encoding = "js".equals(ext) || (mime != null && mime.startsWith("text/")) ? "UTF-8" : null;

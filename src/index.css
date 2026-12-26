@@ -19,6 +19,32 @@
   font-display: swap;
 }
 
+@font-face {
+  font-family: "KN Maiyuan Local";
+  src: url('/fonts/kn-maiyuan.woff2') format('woff2');
+  font-display: swap;
+}
+@font-face {
+  font-family: "Yozai Local";
+  src: url('/fonts/yozai.woff2') format('woff2');
+  font-display: swap;
+}
+@font-face {
+  font-family: "Xiaolai Local";
+  src: url('/fonts/xiaolai.woff2') format('woff2');
+  font-display: swap;
+}
+@font-face {
+  font-family: "ZCOOL XiaoWei Local";
+  src: url('/fonts/zcool-xiaowei.woff2') format('woff2');
+  font-display: swap;
+}
+@font-face {
+  font-family: "Maoken Assorted Lite Local";
+  src: url('/fonts/maoken-assorted-lite.woff2') format('woff2');
+  font-display: swap;
+}
+
 @theme {
   --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto,
     "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
@@ -66,16 +92,7 @@
   --radius-base-3xl: 1.5rem;
 }
 
-/* 字体选择均使用系统字体，离线可用。 */
-[data-font="cute-rounded"] {
-  --font-sans: "Arial Rounded MT Bold", "Nunito", "PingFang SC", sans-serif;
-}
-[data-font="cute-hand"] {
-  --font-sans: "Comic Sans MS", "Segoe Print", "KaiTi", cursive;
-}
-[data-font="cute-serif"] {
-  --font-sans: "Kaiti SC", "STKaiti", "FZKai-Z03", serif;
-}
+/* 全局字体和设置页的预览共用同一组字族与回退规则。 */
 [data-font="zcool-kuaile"] {
   --font-sans: "ZCOOL KuaiLe Local", sans-serif;
 }
@@ -85,7 +102,11 @@
 [data-font="lxgw-wenkai"] {
   --font-sans: "LXGW WenKai Local", serif;
 }
-[data-font="long-cang"] { --font-sans: "Long Cang Local", cursive; }
+[data-font="kn-maiyuan"] { --font-sans: "KN Maiyuan Local", sans-serif; }
+[data-font="yozai"] { --font-sans: "Yozai Local", sans-serif; }
+[data-font="xiaolai"] { --font-sans: "Xiaolai Local", sans-serif; }
+[data-font="zcool-xiaowei"] { --font-sans: "ZCOOL XiaoWei Local", serif; }
+[data-font="maoken-assorted-lite"] { --font-sans: "Maoken Assorted Lite Local", sans-serif; }
 
 /* 玻璃拟态 */
 [data-theme="glass"] {
@@ -351,10 +372,10 @@ textarea {
 }
 
 /* 电子纸 Pro：阅读优先的字面与墨线细节 */
-[data-theme="epaper-pro"] h1,
-[data-theme="epaper-pro"] h2,
-[data-theme="epaper-pro"] h3 {
+[data-theme="epaper-pro"][data-font="system"] :is(h1, h2, h3) {
   font-family: ui-serif, "STKaiti", "KaiTi", "Noto Serif CJK SC", serif;
+}
+[data-theme="epaper-pro"] :is(h1, h2, h3) {
   letter-spacing: 0.01em;
 }
 
@@ -562,6 +583,7 @@ textarea {
 .dock-glass button {
   flex: 1;
   min-width: 0;
+  font-family: inherit !important; /* 覆盖玻璃导航库内联的系统字体 */
   padding-inline: 0 !important; /* Override the library's inline 20px on small screens. */
   white-space: nowrap;
 }
